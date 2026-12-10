@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/docxology/witness_register",
+  "commit": "09358d44fe7cde0d3e1814f702a444a05310ea69",
+  "source": "src/witness_register/envelopes.py",
+  "sha256": "03cb6dc3379956b982ee07c0e635dbdee7e3b00977af900c39272b7e5b212d7a",
+  "observed": "2026-10-21",
+  "license": "MIT",
+  "license_notice": "LICENSE",
+  "boundary": "Unmodified source from the committed tree, not concurrent working-tree edits. Shape admission only; no signature or report dereference is promised by this consumer."
+}

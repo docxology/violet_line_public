@@ -1,0 +1,69 @@
+{
+  "schema": "violet-formalism-claim-ledger-v1",
+  "claims": [
+    {
+      "claim_id": "formalism-def:intake",
+      "kind": "citation",
+      "value": "def:intake",
+      "source": "scripts/gen_formalism_ledger.py",
+      "artifact_path": "docs/manuscript/03b_formalism.md",
+      "source_tier": "derived"
+    },
+    {
+      "claim_id": "formalism-def:states",
+      "kind": "citation",
+      "value": "def:states",
+      "source": "scripts/gen_formalism_ledger.py",
+      "artifact_path": "docs/manuscript/03b_formalism.md",
+      "source_tier": "derived"
+    },
+    {
+      "claim_id": "formalism-def:verdict",
+      "kind": "citation",
+      "value": "def:verdict",
+      "source": "scripts/gen_formalism_ledger.py",
+      "artifact_path": "docs/manuscript/03b_formalism.md",
+      "source_tier": "derived"
+    },
+    {
+      "claim_id": "formalism-def:violet-ledger",
+      "kind": "citation",
+      "value": "def:violet-ledger",
+      "source": "scripts/gen_formalism_ledger.py",
+      "artifact_path": "docs/manuscript/03b_formalism.md",
+      "source_tier": "derived"
+    },
+    {
+      "claim_id": "formalism-prop:decline-held",
+      "kind": "citation",
+      "value": "prop:decline-held",
+      "source": "scripts/gen_formalism_ledger.py",
+      "artifact_path": "docs/manuscript/03b_formalism.md",
+      "source_tier": "derived"
+    },
+    {
+      "claim_id": "formalism-prop:downstream",
+      "kind": "citation",
+      "value": "prop:downstream",
+      "source": "scripts/gen_formalism_ledger.py",
+      "artifact_path": "docs/manuscript/03b_formalism.md",
+      "source_tier": "derived"
+    },
+    {
+      "claim_id": "formalism-prop:fail-closed",
+      "kind": "citation",
+      "value": "prop:fail-closed",
+      "source": "scripts/gen_formalism_ledger.py",
+      "artifact_path": "docs/manuscript/03b_formalism.md",
+      "source_tier": "derived"
+    },
+    {
+      "claim_id": "formalism-prop:not-permission",
+      "kind": "citation",
+      "value": "prop:not-permission",
+      "source": "scripts/gen_formalism_ledger.py",
+      "artifact_path": "docs/manuscript/03b_formalism.md",
+      "source_tier": "derived"
+    }
+  ]
+}

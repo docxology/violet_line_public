@@ -1,0 +1,19 @@
+{
+  "line_id": "violet_line",
+  "native_status": "UNACCOUNTED",
+  "registry_digest": "d049774c40e6009ab9241dd4704c34ffbfc2b1b7617c333a9d900a7ae64b0f60",
+  "registry_version": "0.5.0",
+  "report_ref": "41f3a24db137d0b0c283eabd410a41bf1c72a37ce0c86bdef4effd24df819e7b",
+  "review_date": "2026-10-20",
+  "schema_version": "line.report-envelope/1.0",
+  "scope_and_nonclaims": [
+    "describes consent-ledger coverage of affected parties at a stated review date",
+    "absence of consent is recorded, never inferred; UNRECORDED is a ledger state, not an accusation",
+    "not consent, permission, or authorization: ACCOUNTED never authorizes an action or a release",
+    "not a proxy for anyone's consent and not a permission-scraping mechanism",
+    "does not verify that a recorded state was given honestly or freely",
+    "does not rank, merge, or evaluate the other line instruments"
+  ],
+  "source_snapshot_refs": [],
+  "subject_id": "lineset-synthetic-shared-subject"
+}

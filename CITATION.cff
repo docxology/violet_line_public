@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "Cite this source by its repository, version, and exact commit. The historical working paper has its own citation below."
+title: "Violet Line: Reviewing Records of Affected-Party Consent"
+authors:
+  - family-names: Friedman
+    given-names: Daniel Ari
+    orcid: "https://orcid.org/0000-0001-6232-9096"
+    affiliation: "Active Inference Institute"
+version: 0.5.0
+identifiers:
+  - type: url
+    value: "https://github.com/docxology/violet_line_public"
+license: Apache-2.0
+repository-code: "https://github.com/docxology/violet_line_public"
+keywords:
+  - consent
+  - research-ethics
+  - governance
+  - affected-parties
+references:
+  - type: report
+    title: "The Violet Line: A Consent Ledger of Affected Parties"
+    authors:
+      - family-names: Friedman
+        given-names: Daniel Ari
+    doi: "10.5281/zenodo.22833488"
+    version: "0.1.0"
+    date-released: "2026-09-18"
+    notes: "Historical working paper. Exact Git source and PDF redistribution rights remain open."

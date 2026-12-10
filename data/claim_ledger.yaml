@@ -1,0 +1,12 @@
+# Machine-readable numeric support for the manuscript.
+#
+# Every row is re-derived from the running package by
+# tests/test_claim_ledger.py; the ledger is checked, not merely declared.
+schema: violet-claim-ledger-v1
+claims:
+  - {claim_id: rule-count, kind: number, value: 8, source: tests/test_claim_ledger.py, artifact_path: src/violet_line/, source_tier: test}
+  - {claim_id: rule-family-count, kind: number, value: 4, source: tests/test_claim_ledger.py, artifact_path: src/violet_line/, source_tier: test}
+  - {claim_id: tag-vocabulary-size, kind: number, value: 5, source: tests/test_claim_ledger.py, artifact_path: src/violet_line/, source_tier: test}
+  - {claim_id: structural-invariant-count, kind: number, value: 7, source: tests/test_claim_ledger.py, artifact_path: src/violet_line/, source_tier: test}
+  - {claim_id: registry-digest-hex-length, kind: number, value: 64, source: tests/test_claim_ledger.py, artifact_path: src/violet_line/, source_tier: test}
+  - {claim_id: figure-plate-count, kind: number, value: 6, source: tests/test_claim_ledger.py, artifact_path: src/violet_line/, source_tier: test}

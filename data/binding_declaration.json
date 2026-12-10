@@ -1,0 +1,12 @@
+{
+  "id": "violet_line",
+  "color": "violet",
+  "question": "Who else is affected, and have they agreed?",
+  "job": "Consent ledger of affected parties per project; absence of consent recorded, never inferred",
+  "must_not_become": "A proxy for anyone's consent or a permission-scraping mechanism",
+  "opus_stage": null,
+  "working_position": null,
+  "package_name": "violet_line",
+  "registry_noun": "consent rules",
+  "verdict_noun": "ledger status"
+}

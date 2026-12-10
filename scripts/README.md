@@ -1,0 +1,15 @@
+# scripts
+
+Fixed-argument build/check scripts. Run with no arguments; argv is rejected
+(see `_cli.py`). Logic lives in `src/violet_line/`; these scripts only
+orchestrate.
+
+| Script | Purpose | Delegates to | Command |
+|--------|---------|--------------|---------|
+| `build_figures.py` | Rebuild `output/figures/` from the registry | `violet_line.figures.build_figures()` | `uv run python scripts/build_figures.py` |
+| `check_registry.py` | Run the structural invariant battery over the live registry | `violet_line.all_invariants()`, `violet_line.registry_digest()` | `uv run python scripts/check_registry.py` |
+| `gen_formalism_ledger.py` | Regenerate `data/formalism_claim_ledger.json` | `violet_line.formalism_ledger.build_ledger()` | `uv run python scripts/gen_formalism_ledger.py` |
+| `gen_release_artifacts.py` | Regenerate synthetic vectors and envelopes | `violet_line.release_artifacts.build_release_artifacts()` | `uv run python scripts/gen_release_artifacts.py` |
+| `check_publication.py` | Check versions, manuscript, claim map and vectors | `violet_line.publication.publication_issues()` | `uv run python scripts/check_publication.py` |
+| `render_manuscript.py` | Invoke the isolated external engine | `violet_line.rendering.render_manuscript()` | `uv run python scripts/render_manuscript.py` |
+| `gen_release_packet.py` | Write the dated release packet from local receipts | `violet_line.release_report.write_release_packet()` | `uv run python scripts/gen_release_packet.py` |

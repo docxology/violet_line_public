@@ -1,0 +1,11 @@
+# Violet Line manuscript
+
+The numbered Markdown sections and `config.yaml` define the manuscript and enable PDF and HTML.
+
+Start with [native figure preparation and the pinned renderer runbook](../publication.md#isolated-rendering). The registered template runner writes `output/pdf/violet_line_combined.pdf` and `output/web/index.html`. Its validation step writes the provenance receipt at `output/reports/rendered_provenance.json`.
+
+The [project adapter](../publication.md#project-adapter) is a separate local route that calls the template rendering library directly.
+
+The retained preview evidence covers the registered Template runner and its
+validation receipt. Bind a new edition to the route and revisions that actually
+produced it. [Manuscript status](MANUSCRIPT_STATUS.md)

@@ -1,0 +1,35 @@
+paper:
+  title: "Violet Line: Reviewing Records of Affected-Party Consent"
+  subtitle: "A dated check of the declared roster, statements, and uses"
+  version: "0.5.0"
+  date: "2026-12-10"
+  cover:
+    image: "../../output/figures/violet_line_cover.png"
+
+authors:
+  - name: "Daniel Ari Friedman"
+    orcid: "0000-0001-6232-9096"
+    email: "daniel@activeinference.institute"
+    affiliation: "Active Inference Institute"
+    corresponding: true
+publication:
+  prior_version_doi: "10.5281/zenodo.22833488"
+  repository_url: "https://github.com/docxology/violet_line_public"
+keywords:
+  - consent
+  - affected parties
+  - research ethics
+  - governance
+render:
+  formats:
+    pdf: true
+    html: true
+    slides: false
+    docx: false
+    epub: false
+
+metadata:
+  license: "CC-BY-4.0 (prose); Apache-2.0 (code)"
+  status: "living document — versioned and revisable"
+  geometry: "left=0.33in,right=0.33in,top=0.55in,bottom=0.55in"
+  language: "en-US"

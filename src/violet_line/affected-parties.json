@@ -1,0 +1,47 @@
+{
+  "schema_version": "violet.submission/2.0",
+  "description": "Synthetic quotation review",
+  "tags": ["research"],
+  "coverage": {
+    "parties": [
+      {"party": "A", "identification_source": "synthetic roster"},
+      {"party": "B", "identification_source": "synthetic roster"}
+    ],
+    "boundary": "two declared synthetic parties",
+    "limitations": ["The roster covers the declared demonstration only."]
+  },
+  "records": [
+    {
+      "party": "A",
+      "state": "CONSENTED",
+      "scope": "internal quotation",
+      "recorded_on": "2026-10-01",
+      "statement_id": "A-1",
+      "material_id": "material-A",
+      "descriptors": [["audience", "internal"]],
+      "provenance": {
+        "reference": "synthetic:A-1",
+        "recorder": "fixture",
+        "captured_on": "2026-10-01",
+        "authority": "self-statement",
+        "verification": "verified"
+      }
+    },
+    {
+      "party": "B",
+      "state": "DECLINED",
+      "scope": "no quotation",
+      "recorded_on": "2026-10-04",
+      "statement_id": "B-1"
+    }
+  ],
+  "uses": [
+    {
+      "party": "A",
+      "statement_id": "A-1",
+      "material_id": "material-A",
+      "scope": "internal quotation",
+      "descriptors": [["audience", "internal"]]
+    }
+  ]
+}

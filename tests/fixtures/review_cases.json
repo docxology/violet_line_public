@@ -1,0 +1,12 @@
+[
+  {"id":"V01","parties":["A"],"records":[],"expected":"UNACCOUNTED"},
+  {"id":"V02","parties":["A"],"records":[],"registry":"R0","expected":"OUT_OF_SCOPE"},
+  {"id":"V03","parties":["A"],"records":[],"registry":"invalid","expected":"UNACCOUNTED"},
+  {"id":"V04","parties":["A"],"records":[{"party":"A","state":"maybe"}],"intake":"SET_ASIDE_UNKNOWN_STATE","expected":"UNACCOUNTED"},
+  {"id":"V05","parties":["A"],"records":[{"party":"A","state":"CONSENTED","recorded_on":"2026-10-21"}],"intake":"SET_ASIDE_FUTURE_DATE","expected":"UNACCOUNTED"},
+  {"id":"V06","parties":["A"],"records":[{"party":"A","state":"CONSENTED","recorded_on":"2026-02-30"}],"intake":"SET_ASIDE_UNREADABLE_DATE","expected":"UNACCOUNTED"},
+  {"id":"V07","parties":["A"],"records":[{"party":"A","state":"UNRECORDED"}],"expected":"UNACCOUNTED"},
+  {"id":"V08","parties":["A","B"],"records":[{"party":"A","state":"CONSENTED"}],"missing":"B","expected":"UNACCOUNTED"},
+  {"id":"V09","parties":["A"],"records":[{"party":"A","state":"DECLINED"}],"expected":"ACCOUNTED"},
+  {"id":"V10","parties":["A"],"records":[{"party":"A","state":"WITHDRAWN"}],"expected":"ACCOUNTED"}
+]
