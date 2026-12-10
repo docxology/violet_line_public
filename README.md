@@ -88,13 +88,15 @@ uv run --no-sync python scripts/build_figures.py
 
 See the [documentation index](docs/README.md), [edition guide](docs/publication.md),
 and [release index](docs/releases/README.md) for qualification and edition
-history. The historical working paper is version 0.1.0,
-issued September 18, 2026. [Historical paper](https://doi.org/10.5281/zenodo.22833488)
+history. The December 10, 2026 working paper is version 0.5.0. Its earlier
+version 0.1.0 was issued September 18, 2026.
+[Working paper 0.5.0](https://doi.org/10.5281/zenodo.25069476) · [Historical paper](https://doi.org/10.5281/zenodo.22833488) · [Software v0.5.0](https://github.com/docxology/violet_line_public/releases/tag/v0.5.0)
 
 ## License
 
-The [repository license](LICENSE) identifies Apache-2.0. The vendored
-Witness fixture retains its separate [MIT notice](tests/fixtures/pinned_consumer/LICENSE).
+The software is licensed under [Apache-2.0](LICENSE). The manuscript prose is
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The
+vendored Witness test fixture retains its [MIT notice](tests/fixtures/pinned_consumer/LICENSE).
 
 ## The Line Set
 

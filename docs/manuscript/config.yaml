@@ -13,6 +13,9 @@ authors:
     affiliation: "Active Inference Institute"
     corresponding: true
 publication:
+  doi: "10.5281/zenodo.22833487"
+  version_doi: "10.5281/zenodo.25069476"
+  version_record: "https://zenodo.org/records/25069476"
   prior_version_doi: "10.5281/zenodo.22833488"
   repository_url: "https://github.com/docxology/violet_line_public"
 keywords:

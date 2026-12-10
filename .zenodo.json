@@ -10,8 +10,9 @@
       "orcid": "0000-0001-6232-9096"
     }
   ],
-  "license": "apache-2.0",
+  "license": "cc-by-4.0",
   "version": "0.5.0",
+  "publication_date": "2026-12-10",
   "keywords": [
     "consent",
     "affected parties",
@@ -20,7 +21,7 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/docxology/violet_line_public",
+      "identifier": "https://github.com/docxology/violet_line_public/releases/tag/v0.5.0",
       "relation": "isSupplementTo",
       "scheme": "url"
     },
@@ -35,5 +36,5 @@
       "scheme": "url"
     }
   ],
-  "notes": "Revision candidate metadata. Confirm the deposit license against the approved publication packet. The prior working paper is version 0.1.0, issued 2026-09-18, version DOI 10.5281/zenodo.22833488 and concept DOI 10.5281/zenodo.22833487. Exact Git source and PDF redistribution rights for the historical paper remain open."
+  "notes": "The manuscript prose is licensed CC BY 4.0. The separately distributed software is Apache-2.0, and its vendored Witness test fixture retains the upstream MIT notice. The prior working paper is version 0.1.0, issued 2026-09-18, version DOI 10.5281/zenodo.22833488 and concept DOI 10.5281/zenodo.22833487. Exact Git source and PDF redistribution rights for the historical paper remain open."
 }
