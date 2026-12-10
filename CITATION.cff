@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Cite this source by its repository, version, and exact commit. The historical working paper has its own citation below."
+message: "Use the preferred citation for the working paper. Cite software by its repository, version, and exact commit."
 title: "Violet Line: Reviewing Records of Affected-Party Consent"
 authors:
   - family-names: Friedman
@@ -17,6 +17,21 @@ keywords:
   - research-ethics
   - governance
   - affected-parties
+preferred-citation:
+  type: report
+  title: "Violet Line: Reviewing Records of Affected-Party Consent"
+  authors:
+    - family-names: Friedman
+      given-names: Daniel Ari
+      orcid: "https://orcid.org/0000-0001-6232-9096"
+      affiliation: "Active Inference Institute"
+  doi: "10.5281/zenodo.25069476"
+  version: "0.5.0"
+  date-released: "2026-12-10"
+  identifiers:
+    - type: doi
+      value: "10.5281/zenodo.22833487"
+      description: "Publication family"
 references:
   - type: report
     title: "The Violet Line: A Consent Ledger of Affected Parties"

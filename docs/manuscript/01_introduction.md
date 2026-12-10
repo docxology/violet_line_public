@@ -8,6 +8,9 @@ explains which documentary obligations are satisfied and which need attention.
 Permission remains a matter for the affected parties and the governing process
 [@prop:not-permission].
 
+This working paper is the December 10, 2026 edition
+([version 0.5.0](https://doi.org/10.5281/zenodo.25069476)).
+
 ## Where the ledger fits
 
 **Dynamic consent** offers a participant-facing interface to express and update

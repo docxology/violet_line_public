@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 — candidate
+## 0.5.0
 
 - Install the `violet-line` entry point for native reports and transport
   envelopes. Both outputs are canonical UTF-8 bytes and the envelope points
@@ -8,8 +8,9 @@
 - Add an executable synthetic quotation review and controls for missing party
   records, scope changes, declines, withdrawals, and rejected submissions.
   Derive the graphical abstract from the packaged example.
-- Reconcile past GitHub releases and the historical working paper's DOI.
-  Compare the ledger with consent-management, provenance, and use-policy methods.
+- Record the exact working paper 0.5.0 DOI and preserve the historical 0.1.0
+  citation. Compare the ledger with consent-management, provenance, and
+  use-policy methods.
 
 ## 0.4.0 — 2026-11-09
 

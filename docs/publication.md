@@ -5,7 +5,7 @@
 The [release index](releases/README.md) records publication history and the
 relationship between the clean source and the earlier editions.
 
-The new 0.5.0 source is a candidate. Verify metadata, tests, distribution
+For each new source release, verify metadata, tests, distribution
 installs, renders, and hashes on the commit selected for publication. Obtain
 an independent read-only audit of that complete diff. Repository-wide
 publication requires prior approval of the reachable history and associated
@@ -39,10 +39,12 @@ review, and local and hosted results.
 
 Confirm the production Zenodo record and reserve the next version DOI when
 the new deposit uses the historical paper concept. Finalize the approved
-article resource type, version, authorship, affiliations, and license against
-the actual uploaded files. Set the manuscript's `publication.doi` only to
-the verified current identifier and re-render the packet. Keep the old
-version DOI in historical references and `publication.prior_version_doi`.
+resource type, version, authorship, affiliations, and license against the
+actual uploaded files. Set `publication.doi` to the verified concept DOI
+for the cover, then record the immutable edition in `publication.version_doi`
+and `publication.version_record`. Link to the exact version DOI in the
+manuscript and re-render the packet. Keep the previous version DOI in
+historical references and `publication.prior_version_doi`.
 
 After qualification and exposure clearance, annotate the release tag, push
 the approved source and tag through the repository lease, and read back the
