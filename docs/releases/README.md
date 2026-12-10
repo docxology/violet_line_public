@@ -1,7 +1,7 @@
 # Release history
 
-The clean Violet Line source begins with the proposed 0.5.0 edition. See the
-[changelog](../../CHANGELOG.md) for contract changes and the
+The clean Violet Line source begins with the [0.5.0 edition](v0.5.0.md).
+See the [changelog](../../CHANGELOG.md) for contract changes and the
 [publication procedure](../publication.md) for exact-source qualification.
 
 The original private repository retains its earlier source history and release
