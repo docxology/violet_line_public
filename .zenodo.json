@@ -25,41 +25,6 @@
       "scheme": "url"
     },
     {
-      "identifier": "https://github.com/docxology/black_line",
-      "relation": "isPartOf",
-      "scheme": "url"
-    },
-    {
-      "identifier": "https://github.com/docxology/golden_line",
-      "relation": "isPartOf",
-      "scheme": "url"
-    },
-    {
-      "identifier": "https://github.com/docxology/red_line",
-      "relation": "isPartOf",
-      "scheme": "url"
-    },
-    {
-      "identifier": "https://github.com/docxology/white_line",
-      "relation": "isPartOf",
-      "scheme": "url"
-    },
-    {
-      "identifier": "https://github.com/docxology/silver_line",
-      "relation": "isPartOf",
-      "scheme": "url"
-    },
-    {
-      "identifier": "https://github.com/docxology/blue_line",
-      "relation": "isPartOf",
-      "scheme": "url"
-    },
-    {
-      "identifier": "https://github.com/docxology/green_line",
-      "relation": "isPartOf",
-      "scheme": "url"
-    },
-    {
       "identifier": "https://github.com/docxology/line_set",
       "relation": "isPartOf",
       "scheme": "url"
