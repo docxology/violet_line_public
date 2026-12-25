@@ -136,8 +136,8 @@ records availability for each instrument.
 - [Silver Line](https://github.com/docxology/silver_line) — the memory-and-succession instrument
 - [Blue Line](https://github.com/docxology/blue_line) — the stewardship instrument for maintained commitments
 - [Green Line](https://github.com/docxology/green_line) — the capacity-under-development instrument
-- Copper Line records dimensioned resource use, outstanding commitments, and burden attribution.
-- Iron Line records named-disruption recovery exercises and target comparisons.
+- [Copper Line](https://github.com/docxology/copper_line) — records dimensioned resource use, outstanding commitments, and burden attribution.
+- [Iron Line](https://github.com/docxology/iron_line) — records named-disruption recovery exercises and target comparisons.
 - [The Line Set](https://github.com/docxology/line_set) — the cross-line set reader holding instruments apart
 - [The Witness Register](https://github.com/docxology/witness_register) — co-registration without aggregation
 

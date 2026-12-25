@@ -24,6 +24,53 @@ def _required_text(verification: Path, name: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def _validation_report_issues(content: dict[str, object], name: str) -> None:
+    if "summary" in content or "checks" in content:
+        summary = content.get("summary")
+        if not isinstance(summary, dict):
+            raise ValueError("invalid validation summary: " + name)
+        failed = summary.get("failed")
+        if (
+            summary.get("all_passed") is not True
+            or type(failed) is not int
+            or failed != 0
+        ):
+            raise ValueError("validation report did not pass: " + name)
+        if "checks" in content:
+            checks = content.get("checks")
+            if not isinstance(checks, dict) or any(
+                value is not True for value in checks.values()
+            ):
+                raise ValueError("validation report check failed: " + name)
+        return
+    failed = content.get("failed", 0)
+    if (
+        content.get("status") != "PASS"
+        or type(failed) is not int
+        or failed != 0
+        or content.get("all_passed", True) is not True
+    ):
+        raise ValueError("validation receipt is not explicitly passing: " + name)
+
+
+def _consumed_manuscript_ok(consumed: object) -> bool:
+    if isinstance(consumed, list):
+        return bool(consumed) and all(
+            (isinstance(entry, str) and bool(entry.strip()))
+            or (isinstance(entry, dict) and bool(entry))
+            for entry in consumed
+        )
+    return isinstance(consumed, dict) and bool(consumed)
+
+
+def _rendered_provenance_issues(content: dict[str, object], name: str) -> None:
+    schema_version = content.get("schema_version")
+    if not isinstance(schema_version, str) or not schema_version.strip():
+        raise ValueError("missing rendered provenance schema version: " + name)
+    if not _consumed_manuscript_ok(content.get("consumed_manuscript")):
+        raise ValueError("missing consumed manuscript provenance: " + name)
+
+
 def _report_issues(root: Path) -> None:
     for name in ("rendered_provenance.json", "validation_report.json"):
         path = root / "output/reports" / name
@@ -33,8 +80,14 @@ def _report_issues(root: Path) -> None:
             content = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as error:
             raise ValueError("invalid report: " + name) from error
-        if not isinstance(content, (dict, list)) or not content:
+        if not isinstance(content, dict):
+            raise ValueError("invalid report: " + name)
+        if not content:
             raise ValueError("empty report: " + name)
+        if name == "validation_report.json":
+            _validation_report_issues(content, name)
+        else:
+            _rendered_provenance_issues(content, name)
 
 
 def release_packet(root: Path = ROOT) -> str:

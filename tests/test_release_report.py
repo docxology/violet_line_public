@@ -51,7 +51,12 @@ def receipts(root, git=True):
     reports = root / "output/reports"
     reports.mkdir(parents=True)
     (reports / "rendered_provenance.json").write_text(
-        json.dumps({"renderer": {"name": "template", "version": "1"}})
+        json.dumps(
+            {
+                "schema_version": "template-rendered-provenance-v2",
+                "consumed_manuscript": ["docs/manuscript/00_abstract.md"],
+            }
+        )
     )
     (reports / "validation_report.json").write_text(
         json.dumps({"status": "PASS", "pages": 1})
@@ -155,6 +160,141 @@ def test_packet_accepts_registry_pass_and_digest_receipt(tmp_path):
         -1
     ] == "registry_digest: " + "0" * 64
     assert "2 passed" in release_packet(tmp_path)
+
+
+def _template_validation_report():
+    return {
+        "checks": {"Artifact manifest": True, "PDF validation": True},
+        "summary": {"all_passed": True, "failed": 0, "passed": 2, "total_checks": 2},
+        "validated_inputs": {"schema_version": "template-validated-rendered-inputs-v1"},
+    }
+
+
+def _template_provenance():
+    return {
+        "consumed_manuscript": [{"source_path": "docs/manuscript/00_abstract.md"}],
+        "schema_version": "template-rendered-provenance-v2",
+    }
+
+
+def test_packet_accepts_real_template_reports(tmp_path):
+    receipts(tmp_path)
+    reports = tmp_path / "output/reports"
+    (reports / "validation_report.json").write_text(
+        json.dumps(_template_validation_report())
+    )
+    (reports / "rendered_provenance.json").write_text(
+        json.dumps(_template_provenance())
+    )
+    assert "2 passed" in release_packet(tmp_path)
+
+
+def test_packet_accepts_minimal_passing_receipts(tmp_path):
+    receipts(tmp_path)
+    reports = tmp_path / "output/reports"
+    (reports / "validation_report.json").write_text(
+        json.dumps({"status": "PASS", "pages": 1})
+    )
+    (reports / "rendered_provenance.json").write_text(
+        json.dumps(
+            {
+                "schema_version": "test-minimal-provenance",
+                "consumed_manuscript": ["docs/manuscript/00_abstract.md"],
+            }
+        )
+    )
+    assert "2 passed" in release_packet(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "template_not_passed",
+        "template_failed_nonzero",
+        "template_missing_failed",
+        "template_failed_bool",
+        "template_check_false",
+        "template_check_not_bool",
+        "template_checks_not_object",
+        "template_missing_summary",
+        "minimal_failed",
+        "minimal_missing_status",
+        "minimal_lowercase_status",
+    ],
+)
+def test_packet_rejects_unpassed_validation_reports(tmp_path, change):
+    receipts(tmp_path)
+    path = tmp_path / "output/reports/validation_report.json"
+    report = _template_validation_report()
+    if change == "template_not_passed":
+        report["summary"]["all_passed"] = False
+    elif change == "template_failed_nonzero":
+        report["summary"]["failed"] = 1
+    elif change == "template_missing_failed":
+        del report["summary"]["failed"]
+    elif change == "template_failed_bool":
+        report["summary"]["failed"] = False
+    elif change == "template_check_false":
+        report["checks"]["PDF validation"] = False
+    elif change == "template_check_not_bool":
+        report["checks"]["PDF validation"] = 1
+    elif change == "template_checks_not_object":
+        report["checks"] = ["PDF validation"]
+    elif change == "template_missing_summary":
+        del report["summary"]
+    elif change == "minimal_failed":
+        report = {"status": "FAIL", "pages": 1}
+    elif change == "minimal_missing_status":
+        report = {"pages": 1}
+    else:
+        report = {"status": "pass", "pages": 1}
+    path.write_text(json.dumps(report))
+    with pytest.raises(ValueError):
+        release_packet(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "missing_schema",
+        "blank_schema",
+        "non_string_schema",
+        "missing_consumed",
+        "empty_consumed",
+        "empty_consumed_object",
+        "consumed_empty_entry",
+        "consumed_blank_entry",
+        "consumed_not_container",
+        "consumed_string",
+    ],
+)
+def test_packet_rejects_incomplete_rendered_provenance(tmp_path, change):
+    receipts(tmp_path)
+    path = tmp_path / "output/reports/rendered_provenance.json"
+    report = _template_provenance()
+    if change == "missing_schema":
+        del report["schema_version"]
+    elif change == "blank_schema":
+        report["schema_version"] = "   "
+    elif change == "non_string_schema":
+        report["schema_version"] = 2
+    elif change == "missing_consumed":
+        del report["consumed_manuscript"]
+    elif change == "empty_consumed":
+        report["consumed_manuscript"] = []
+    elif change == "empty_consumed_object":
+        report["consumed_manuscript"] = {}
+    elif change == "consumed_empty_entry":
+        report["consumed_manuscript"] = [{}]
+    elif change == "consumed_blank_entry":
+        report["consumed_manuscript"] = ["   "]
+    elif change == "consumed_not_container":
+        report["consumed_manuscript"] = 3
+    else:
+        report["consumed_manuscript"] = "docs/manuscript/00_abstract.md"
+    path.write_text(json.dumps(report))
+    with pytest.raises(ValueError):
+        release_packet(tmp_path)
 
 
 @pytest.mark.parametrize(

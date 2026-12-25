@@ -1,13 +1,15 @@
 # scripts
 
 Fixed-argument build/check scripts. Run with no arguments; argv is rejected
-(see `_cli.py`). Logic lives in `src/violet_line/`; these scripts only
-orchestrate.
+(see `_cli.py`). Logic usually lives in `src/violet_line/`; these scripts
+orchestrate, while `check_distribution.py` keeps its installed-environment
+checks script-local.
 
 | Script | Purpose | Delegates to | Command |
 |--------|---------|--------------|---------|
 | `build_figures.py` | Rebuild `output/figures/` from the registry | `violet_line.figures.build_figures()` | `uv run python scripts/build_figures.py` |
 | `check_registry.py` | Run the structural invariant battery over the live registry | `violet_line.all_invariants()`, `violet_line.registry_digest()` | `uv run python scripts/check_registry.py` |
+| `check_distribution.py` | Validate an installed wheel or sdist in an isolated environment | Self-contained (uses the installed `violet_line` package) | isolated environment's `python scripts/check_distribution.py` |
 | `gen_formalism_ledger.py` | Regenerate `data/formalism_claim_ledger.json` | `violet_line.formalism_ledger.build_ledger()` | `uv run python scripts/gen_formalism_ledger.py` |
 | `gen_release_artifacts.py` | Regenerate synthetic vectors and envelopes | `violet_line.release_artifacts.build_release_artifacts()` | `uv run python scripts/gen_release_artifacts.py` |
 | `check_publication.py` | Check versions, manuscript, claim map and vectors | `violet_line.publication.publication_issues()` | `uv run python scripts/check_publication.py` |
