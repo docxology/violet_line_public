@@ -173,16 +173,21 @@ def test_worked_review_matrix():
         for key, value in withdrawn["records"][0].items()
         if key != "provenance"
     }
-    statement.update(state="WITHDRAWN", recorded_on=D, statement_id="A-2", supersedes=["A-1"])
+    statement.update(
+        state="WITHDRAWN", recorded_on=D, statement_id="A-2", supersedes=["A-1"]
+    )
     withdrawn["records"].append(statement)
     before = review_json(json.dumps(withdrawn).encode("utf-8"), as_of="2026-10-19")
     assert before.status is LedgerStatus.ACCOUNTED
     assert before.intake_dispositions[-1].code.value == "SET_ASIDE_FUTURE_DATE"
     after = check(withdrawn, "REFUSAL_OR_WITHDRAWAL_REQUIRES_REVIEW:A")
     assert {record.state for record in after.history if record.party == "A"} == {
-        "CONSENTED", "WITHDRAWN"
+        "CONSENTED",
+        "WITHDRAWN",
     }
-    scope = next(finding for finding in after.findings if finding.rule_id == "scope-matched")
+    scope = next(
+        finding for finding in after.findings if finding.rule_id == "scope-matched"
+    )
     assert "SUPERSEDED_SCOPE_DOCUMENTATION:A" in scope.unmet_obligations
 
     declined = json.loads(source)
@@ -575,10 +580,19 @@ def test_json_native_replay_retains_distinct_statements_and_source_identity():
             "description": "synthetic",
             "tags": ["research"],
             "records": [
-                {"party": "A", "state": "DECLINED", "statement_id": "s1",
-                 "recorded_on": "2026-10-01"},
-                {"party": "A", "state": "CONSENTED", "statement_id": "s2",
-                 "recorded_on": "2026-10-02", "supersedes": ["s1"]},
+                {
+                    "party": "A",
+                    "state": "DECLINED",
+                    "statement_id": "s1",
+                    "recorded_on": "2026-10-01",
+                },
+                {
+                    "party": "A",
+                    "state": "CONSENTED",
+                    "statement_id": "s2",
+                    "recorded_on": "2026-10-02",
+                    "supersedes": ["s1"],
+                },
             ],
         }
     ).encode()
@@ -587,13 +601,17 @@ def test_json_native_replay_retains_distinct_statements_and_source_identity():
     assert canonical_assessment(first) == canonical_assessment(replay)
     assert assessment_digest(first) == assessment_digest(replay)
     assert {(r.statement_id, r.state) for r in first.history} == {
-        ("s1", "DECLINED"), ("s2", "CONSENTED")
+        ("s1", "DECLINED"),
+        ("s2", "CONSENTED"),
     }
     native = json.loads(canonical_assessment(first))
     assert native["schema_version"] == "violet.assessment/3.0"
     assert native["identity"]["evaluator_version"] == "violet.evaluator/3.0"
     import hashlib
-    assert native["identity"]["source_file_digest"] == hashlib.sha256(payload).hexdigest()
+
+    assert (
+        native["identity"]["source_file_digest"] == hashlib.sha256(payload).hexdigest()
+    )
 
 
 def test_public_export_requires_referenced_scope():

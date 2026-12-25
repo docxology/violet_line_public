@@ -35,7 +35,13 @@ def test_duplicate_id_detected() -> None:
 
 
 def test_blank_field_detected() -> None:
-    assert not invariants_hold((_rule(wire="  ",),))
+    assert not invariants_hold(
+        (
+            _rule(
+                wire="  ",
+            ),
+        )
+    )
 
 
 def test_unknown_tag_detected() -> None:
@@ -54,9 +60,7 @@ def test_bad_kind_detected() -> None:
 
 
 def test_kind_coverage_gap_detected() -> None:
-    single_family = tuple(
-        _rule(id=f"r{i}", kind=RuleKind.NAMING) for i in range(6)
-    )
+    single_family = tuple(_rule(id=f"r{i}", kind=RuleKind.NAMING) for i in range(6))
     assert not invariants_hold(single_family)
 
 

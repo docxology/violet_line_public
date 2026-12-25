@@ -8,6 +8,8 @@ from violet_line.release_report import release_packet, write_release_packet
 
 
 def _git(root):
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True)
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True, capture_output=True)
     subprocess.run(
         [
             "git",
@@ -29,9 +31,22 @@ def _git(root):
 def receipts(root, git=True):
     verification = root / "output/verification"
     verification.mkdir(parents=True)
-    (verification / "junit.xml").write_text('<testsuites><testsuite tests="2" failures="0" errors="0" skipped="0"/></testsuites>')
-    (verification / "coverage.json").write_text(json.dumps({"totals": {"percent_covered": 95.5}}))
-    for name, body in (("lint", "All checks passed!"), ("types", "0 errors, 0 warnings"), ("registry", "PASS"), ("publication", "PASS"), ("pdf-check", "No syntax or stream encoding errors")):
+    (verification / "junit.xml").write_text(
+        '<testsuites><testsuite tests="2" failures="0" errors="0" skipped="0"/></testsuites>'
+    )
+    (verification / "coverage.json").write_text(
+        json.dumps({"totals": {"percent_covered": 95.5}})
+    )
+    for name, body in (
+        ("lint", "All checks passed!"),
+        ("types", "0 errors, 0 warnings"),
+        (
+            "registry",
+            "PASS  rules: ok\nPASS  tags: ok\nregistry_digest: " + "0" * 64 + "\n",
+        ),
+        ("publication", "PASS"),
+        ("pdf-check", "No syntax or stream encoding errors"),
+    ):
         (verification / f"{name}.log").write_text(body)
     reports = root / "output/reports"
     reports.mkdir(parents=True)

@@ -8,7 +8,7 @@ import subprocess
 
 from .release_artifacts import ROOT
 
-_RENDER = '''
+_RENDER = """
 import sys
 from pathlib import Path
 from infrastructure.rendering import RenderManager, RenderingConfig
@@ -21,7 +21,7 @@ sources = sorted(m.glob("[0-9]*.md"))
 assert sources
 print(r.render_combined_pdf(sources, m, "violet_line"))
 print(r.render_combined_web(sources, m, "violet_line"))
-'''
+"""
 
 
 def render_manuscript(root: Path = ROOT) -> None:

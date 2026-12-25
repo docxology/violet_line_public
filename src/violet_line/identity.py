@@ -8,7 +8,9 @@ import math
 from dataclasses import fields, is_dataclass
 
 PROFILE = "violet-json/2:UTF8,sorted-keys,compact,no-unicode-normalization"
-NORMALIZATION = "exact-duplicates-collapse;state-uppercase;party-trim;history-retained/1"
+NORMALIZATION = (
+    "exact-duplicates-collapse;state-uppercase;party-trim;history-retained/1"
+)
 
 
 def wire(value: object, depth: int = 0) -> object:
@@ -39,7 +41,13 @@ def wire(value: object, depth: int = 0) -> object:
 
 
 def canonical(value: object) -> str:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return json.dumps(
+        value,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
 
 
 def digest(value: object) -> str:

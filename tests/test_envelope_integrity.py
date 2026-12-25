@@ -15,15 +15,26 @@ from violet_line import (
 )
 
 
-@pytest.mark.parametrize("changes", [{"native_status": "ACCOUNTED"}, {"schema_version": "future"}, {"line_id": "other"}])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"native_status": "ACCOUNTED"},
+        {"schema_version": "future"},
+        {"line_id": "other"},
+    ],
+)
 def test_payload_metadata_tampering_breaks_binding(changes):
-    result = review_project(AffectedProject("p", tags=frozenset({"research"})), as_of="2026-10-20")
+    result = review_project(
+        AffectedProject("p", tags=frozenset({"research"})), as_of="2026-10-20"
+    )
     envelope = ledger_envelope(result, __version__, "s")
     assert not envelope_matches_assessment(replace(envelope, **changes), result)
 
 
 def test_builder_refuses_false_registry_version():
-    result = review_project(AffectedProject("p", tags=frozenset({"research"})), as_of="2026-10-20")
+    result = review_project(
+        AffectedProject("p", tags=frozenset({"research"})), as_of="2026-10-20"
+    )
     with pytest.raises(ValueError):
         ledger_envelope(result, "wrong-version", "s")
 

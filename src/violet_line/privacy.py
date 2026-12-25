@@ -36,6 +36,31 @@ class RestrictedEvidence:
         return "TOMBSTONE" if self.tombstone else self.body
 
 
+def _identifier_text(value: object) -> bool:
+    """True when ``value`` is nonblank Unicode scalar text."""
+
+    return isinstance(value, str) and bool(value.strip()) and _scalar_text(value)
+
+
+def _scalar_text(value: str) -> bool:
+    try:
+        value.encode("utf-8")
+    except UnicodeError:
+        return False
+    return True
+
+
+def _retired(record: ConsentRecord, history: tuple[ConsentRecord, ...]) -> bool:
+    """True when another history row validly and explicitly supersedes it."""
+
+    return any(
+        other is not record
+        and record.statement_id in other.supersedes
+        and valid_supersession(record, other)
+        for other in history
+    )
+
+
 def public_scope_export(
     assessment: LedgerAssessment, statement_ids: tuple[str, ...] | list[str]
 ) -> dict[str, object]:

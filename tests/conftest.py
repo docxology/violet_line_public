@@ -7,7 +7,13 @@ from datetime import date
 import pytest
 
 from violet_line import AffectedProject, ConsentRecord, CONSENT_RULES, registry_digest
-from violet_line import CoverageManifest, CoverageParty, Documentation, EvidenceReference, UseDeclaration
+from violet_line import (
+    CoverageManifest,
+    CoverageParty,
+    Documentation,
+    EvidenceReference,
+    UseDeclaration,
+)
 
 
 REVIEW_DATE = date(2026, 8, 29)
@@ -25,18 +31,52 @@ def clean_project() -> AffectedProject:
         tags=frozenset({"research", "community"}),
         records=(
             ConsentRecord(
-                "interviewees", "CONSENTED", scope="quoted, named",
+                "interviewees",
+                "CONSENTED",
+                scope="quoted, named",
                 recorded_on="2026-08-01",
-                statement_id="a", material_id="interview-a",
+                statement_id="a",
+                material_id="interview-a",
                 descriptors=(("audience", "publication"),),
-                provenance=EvidenceReference("restricted:a", "recorder", "2026-08-01", "self-statement", "verified"),
+                provenance=EvidenceReference(
+                    "restricted:a",
+                    "recorder",
+                    "2026-08-01",
+                    "self-statement",
+                    "verified",
+                ),
             ),
-            ConsentRecord("moderator", "CONSENTED", scope="not included", recorded_on="2026-08-02"),
-            ConsentRecord("declining party", "DECLINED", scope="not included", recorded_on="2026-08-03"),
+            ConsentRecord(
+                "moderator", "CONSENTED", scope="not included", recorded_on="2026-08-02"
+            ),
+            ConsentRecord(
+                "declining party",
+                "DECLINED",
+                scope="not included",
+                recorded_on="2026-08-03",
+            ),
         ),
-        coverage=CoverageManifest(tuple(CoverageParty(p, "synthetic roster") for p in ("interviewees", "moderator", "declining party")), "synthetic project", ("declared roster only",)),
-        uses=(UseDeclaration("interviewees", "a", "interview-a", "quoted, named", (("audience", "publication"),)),),
-        documentation=tuple(Documentation(p, "intermediary_note", "restricted:roster") for p in ("interviewees", "moderator", "declining party")),
+        coverage=CoverageManifest(
+            tuple(
+                CoverageParty(p, "synthetic roster")
+                for p in ("interviewees", "moderator", "declining party")
+            ),
+            "synthetic project",
+            ("declared roster only",),
+        ),
+        uses=(
+            UseDeclaration(
+                "interviewees",
+                "a",
+                "interview-a",
+                "quoted, named",
+                (("audience", "publication"),),
+            ),
+        ),
+        documentation=tuple(
+            Documentation(p, "intermediary_note", "restricted:roster")
+            for p in ("interviewees", "moderator", "declining party")
+        ),
     )
 
 
@@ -49,7 +89,9 @@ def silent_project() -> AffectedProject:
         tags=frozenset({"research", "community"}),
         records=(
             ConsentRecord(
-                "interviewees", "CONSENTED", scope="quoted, named",
+                "interviewees",
+                "CONSENTED",
+                scope="quoted, named",
                 recorded_on="2026-08-01",
             ),
             ConsentRecord("moderator", "UNRECORDED"),

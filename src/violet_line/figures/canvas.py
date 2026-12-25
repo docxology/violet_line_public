@@ -97,9 +97,7 @@ def text(
     )
 
 
-def line(
-    x1: int, y1: int, x2: int, y2: int, stroke: str = LINE, width: int = 2
-) -> str:
+def line(x1: int, y1: int, x2: int, y2: int, stroke: str = LINE, width: int = 2) -> str:
     """Return one straight connector."""
 
     return (

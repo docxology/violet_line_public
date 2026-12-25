@@ -12,7 +12,9 @@ def main() -> int:
     issues = publication_issues()
     if issues:
         raise SystemExit("\n".join(issues))
-    print("PASS publication metadata, manuscript fences, claim map and synthetic vectors")
+    print(
+        "PASS publication metadata, manuscript fences, claim map and synthetic vectors"
+    )
     return 0
 
 

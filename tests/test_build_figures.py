@@ -26,7 +26,9 @@ def test_build_figures_end_to_end(tmp_path: Path) -> None:
     assert len(svgs) >= 3
     for png in pngs:
         assert png.stat().st_size > 0
-    registry = json.loads((tmp_path / "output" / "figures" / "figure_registry.json").read_text())
+    registry = json.loads(
+        (tmp_path / "output" / "figures" / "figure_registry.json").read_text()
+    )
     from violet_line import CONSENT_RULES
 
     assert registry["rule_count"] == len(CONSENT_RULES)
@@ -53,7 +55,9 @@ def test_missing_converter_fails_with_actionable_message(
     from violet_line.figures import output as figure_output
 
     monkeypatch.setenv("VIOLET_LINE_RSVG_CONVERT", "definitely-not-a-binary-xyz")
-    with pytest.raises((RuntimeError, subprocess.CalledProcessError, FileNotFoundError)):
+    with pytest.raises(
+        (RuntimeError, subprocess.CalledProcessError, FileNotFoundError)
+    ):
         build_figures(project_root=tmp_path)
     assert figure_output.shutil_which() == "definitely-not-a-binary-xyz"
 

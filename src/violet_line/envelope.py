@@ -125,6 +125,8 @@ def ledger_envelope(
         or identity["registry_version"] != registry_version
     ):
         raise ValueError("registry version differs from assessment identity")
+    if not _calendar_text(assessment.evaluated_as_of):
+        raise ValueError("evaluated_as_of must be a valid YYYY-MM-DD calendar date")
     if not _scalar_text(subject_id):
         raise ValueError("subject_id must be a Unicode scalar string")
     if not isinstance(source_snapshot_refs, (tuple, list)):

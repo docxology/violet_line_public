@@ -25,9 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "data" / "claim_ledger.yaml"
 
 
-_ROW = re.compile(
-    r"claim_id: ([a-z0-9-]+), kind: number, value: ([0-9]+)"
-)
+_ROW = re.compile(r"claim_id: ([a-z0-9-]+), kind: number, value: ([0-9]+)")
 
 
 def _rows() -> dict[str, int]:

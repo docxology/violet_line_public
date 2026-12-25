@@ -73,3 +73,51 @@ def test_ledger_schema_shape() -> None:
     assert ledger["schema"] == "violet-formalism-claim-ledger-v1"
     for row in ledger["claims"]:
         assert {"claim_id", "kind", "value", "source", "source_tier"} <= set(row)
+
+
+def test_module_derivation_matches_manuscript_and_ledger() -> None:
+    labels = declared_labels()
+    assert set(labels) == _declared_labels()
+    assert json.loads(LEDGER.read_text(encoding="utf-8")) == ledger_payload(labels)
+
+
+def test_build_ledger_on_tmp_copy(tmp_path: Path) -> None:
+    target = tmp_path / "docs" / "manuscript" / "03b_formalism.md"
+    target.parent.mkdir(parents=True)
+    shutil.copyfile(FORMALISM, target)
+    summary = build_ledger(tmp_path)
+    ledger = tmp_path / "data" / "formalism_claim_ledger.json"
+    assert summary == (
+        f"wrote {len(_declared_labels())} citation rows to "
+        "data/formalism_claim_ledger.json"
+    )
+    assert ledger.read_text(encoding="utf-8") == LEDGER.read_text(encoding="utf-8")
+    assert {
+        row["value"]
+        for row in json.loads(ledger.read_text(encoding="utf-8"))["claims"]
+        if row["kind"] == "citation"
+    } == _declared_labels()
+
+
+def test_build_ledger_honors_explicit_paths(tmp_path: Path) -> None:
+    formalism = tmp_path / "custom" / "formal.md"
+    formalism.parent.mkdir()
+    formalism.write_text(
+        '::: {.definition #def:only title="Only"}\nA test definition.\n:::\n',
+        encoding="utf-8",
+    )
+    ledger = tmp_path / "staging" / "ledger.json"
+    summary = build_ledger(root=tmp_path, formalism=formalism, ledger=ledger)
+    assert summary == "wrote 1 citation rows to staging/ledger.json"
+    assert {
+        row["value"] for row in json.loads(ledger.read_text(encoding="utf-8"))["claims"]
+    } == {"def:only"}
+
+
+def test_build_ledger_refuses_empty_formalism(tmp_path: Path) -> None:
+    formalism = tmp_path / "docs" / "manuscript" / "03b_formalism.md"
+    formalism.parent.mkdir(parents=True)
+    formalism.write_text("# No labels here\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="refusing to write an empty ledger"):
+        build_ledger(tmp_path)
+    assert not (tmp_path / "data" / "formalism_claim_ledger.json").exists()

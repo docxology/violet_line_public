@@ -97,7 +97,7 @@ def test_canvas_width_cap_enforced() -> None:
 
 
 def test_text_escaping() -> None:
-    svg = text(0, 0, "a & b < c > d \" e", MIN_TEXT_SIZE)
+    svg = text(0, 0, 'a & b < c > d " e', MIN_TEXT_SIZE)
     assert "a &amp; b &lt; c &gt; d &quot; e" in svg
 
 
@@ -115,7 +115,9 @@ def test_cover_labels_reproduce_the_packaged_worked_review() -> None:
     cover = FIGURE_PLATES[0]
     svg = ElementTree.fromstring(cover.render())
     labels = {node.text for node in svg.findall("{*}text")}
-    satisfied = sum(finding.status.value == "ACCOUNTED" for finding in assessment.findings)
+    satisfied = sum(
+        finding.status.value == "ACCOUNTED" for finding in assessment.findings
+    )
     assert {
         "1  Declared roster",
         "2  Kept statements",

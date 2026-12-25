@@ -77,9 +77,16 @@ LINE_SET_BINDING = {
 }
 
 __all__ = [
-    "CoverageManifest", "CoverageParty", "CoverageFinding", "Documentation",
-    "EvidenceReference", "UseDeclaration", "RestrictedEvidence", "public_scope_export",
-    "review_json", "review_file",
+    "CoverageManifest",
+    "CoverageParty",
+    "CoverageFinding",
+    "Documentation",
+    "EvidenceReference",
+    "UseDeclaration",
+    "RestrictedEvidence",
+    "public_scope_export",
+    "review_json",
+    "review_file",
     "ACCEPTED_STATES",
     "AffectedProject",
     "ConsentRecord",

@@ -13,6 +13,18 @@ from violet_line.release_artifacts import (
 from tests.test_scripts_cli import _run, _sandbox
 
 
+def _copy_publication_tree(root):
+    for name in ("pyproject.toml", "uv.lock", "CITATION.cff", ".zenodo.json"):
+        shutil.copyfile(ROOT / name, root / name)
+    shutil.copytree(ROOT / "docs/manuscript", root / "docs/manuscript")
+    shutil.copyfile(ROOT / "docs/claim_test_map.md", root / "docs/claim_test_map.md")
+    shutil.copytree(ROOT / "tests", root / "tests")
+    version_dir = root / "src/violet_line"
+    version_dir.mkdir(parents=True)
+    shutil.copyfile(ROOT / "src/violet_line/version.py", version_dir / "version.py")
+    build_release_artifacts(root)
+
+
 def test_publication_consistency_and_negative_controls(tmp_path):
     _copy_publication_tree(tmp_path)
     assert not publication_issues(tmp_path)
@@ -111,6 +123,56 @@ def test_publication_consistency_and_negative_controls(tmp_path):
     assert any("inline formalism" in issue for issue in publication_issues(tmp_path))
     (tmp_path / "docs/claim_test_map.md").write_text(
         "`test_no_such_function`\n", encoding="utf-8"
+    )
+    assert any("claim-to-test" in issue for issue in publication_issues(tmp_path))
+
+
+def test_manuscript_figure_and_claim_controls(tmp_path):
+    _copy_publication_tree(tmp_path)
+    assert not publication_issues(tmp_path)
+    plate = next(plate for plate in FIGURE_PLATES if plate.name != "violet_line_cover")
+    restored = {}
+    for markdown in (tmp_path / "docs/manuscript").glob("*.md"):
+        original = markdown.read_text(encoding="utf-8")
+        if f"{plate.name}.png" not in original:
+            continue
+        restored[markdown] = original
+        filtered = "\n".join(
+            line for line in original.splitlines() if f"{plate.name}.png" not in line
+        )
+        markdown.write_text(filtered + "\n", encoding="utf-8")
+    assert restored
+    assert any(
+        f"missing figure embedding: {plate.label}" in issue
+        for issue in publication_issues(tmp_path)
+    )
+    for markdown, original in restored.items():
+        markdown.write_text(original, encoding="utf-8")
+
+    extra = tmp_path / "docs/manuscript/98_extra.md"
+    extra.write_text(
+        "![Unknown](../../output/figures/unknown.png){#fig:unknown}\n",
+        encoding="utf-8",
+    )
+    assert any(
+        "unknown manuscript figure label: fig:unknown" in issue
+        for issue in publication_issues(tmp_path)
+    )
+    extra.unlink()
+
+    config = tmp_path / "docs/manuscript/config.yaml"
+    original_config = config.read_text(encoding="utf-8")
+    config.write_text(
+        original_config.replace("violet_line_cover.png", "not_the_cover.png", 1),
+        encoding="utf-8",
+    )
+    assert "metadata mismatch: cover image" in publication_issues(tmp_path)
+    config.write_text(original_config, encoding="utf-8")
+
+    conclusion = tmp_path / "docs/manuscript/06_conclusion.md"
+    conclusion.write_text(
+        conclusion.read_text(encoding="utf-8") + "\n`test_missing_manuscript_claim`\n",
+        encoding="utf-8",
     )
     assert any("claim-to-test" in issue for issue in publication_issues(tmp_path))
 

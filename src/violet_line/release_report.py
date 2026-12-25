@@ -39,8 +39,19 @@ def _report_issues(root: Path) -> None:
 
 def release_packet(root: Path = ROOT) -> str:
     verification = root / "output/verification"
-    suites = ET.parse(verification / "junit.xml").getroot().findall("testsuite")
-    if not suites or sum(int(s.attrib["tests"]) for s in suites) == 0:
+    try:
+        junit = ET.parse(verification / "junit.xml").getroot()
+    except (OSError, ET.ParseError) as error:
+        raise ValueError("missing or invalid test receipt") from error
+    suites = junit.findall("testsuite")
+    try:
+        tests = sum(int(s.attrib["tests"]) for s in suites)
+        red = any(
+            int(s.attrib[k]) for s in suites for k in ("failures", "errors", "skipped")
+        )
+    except (KeyError, ValueError) as error:
+        raise ValueError("invalid test receipt") from error
+    if not suites or tests == 0:
         raise ValueError("empty test receipt")
     if red:
         raise ValueError("non-green test receipt")
@@ -66,14 +77,33 @@ def release_packet(root: Path = ROOT) -> str:
     ):
         if success not in _required_text(verification, name):
             raise ValueError("missing successful gate receipt: " + name)
-    tests = sum(int(s.attrib["tests"]) for s in suites)
-    implementation = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=ROOT,
-        check=True,
-        text=True,
-        capture_output=True,
-    ).stdout.strip()
+    registry_lines = [
+        line.strip()
+        for line in _required_text(verification, "registry").splitlines()
+        if line.strip()
+    ]
+    if not registry_lines or any(
+        not (
+            (line.startswith("PASS") and "FAIL" not in line)
+            or _REGISTRY_DIGEST_LINE.fullmatch(line)
+        )
+        for line in registry_lines
+    ):
+        raise ValueError("missing successful gate receipt: registry")
+    _report_issues(root)
+    try:
+        completed = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=root,
+            check=False,
+            text=True,
+            capture_output=True,
+        )
+    except OSError as error:
+        raise ValueError("git HEAD unavailable") from error
+    implementation = completed.stdout.strip()
+    if completed.returncode != 0 or not implementation:
+        raise ValueError("git HEAD unavailable")
     hashes = []
     for relative in (
         "output/pdf/violet_line_combined.pdf",

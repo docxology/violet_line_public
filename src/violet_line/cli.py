@@ -20,16 +20,18 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
-    report = commands.add_parser(
-        "report", help="write a restricted native assessment"
-    )
+    report = commands.add_parser("report", help="write a restricted native assessment")
     envelope = commands.add_parser(
         "envelope", help="write a disclosure-reviewable transport envelope"
     )
     for command in (report, envelope):
-        command.add_argument("submission", type=Path, help="path to a UTF-8 JSON submission")
+        command.add_argument(
+            "submission", type=Path, help="path to a UTF-8 JSON submission"
+        )
         command.add_argument("--as-of", required=True, help="review day (YYYY-MM-DD)")
-    envelope.add_argument("--subject", required=True, help="reviewed subject identifier")
+    envelope.add_argument(
+        "--subject", required=True, help="reviewed subject identifier"
+    )
     envelope.add_argument(
         "--source-ref",
         action="append",

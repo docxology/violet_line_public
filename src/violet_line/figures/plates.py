@@ -279,11 +279,13 @@ def cover_plate() -> str:
 
     parts += text(88, 293, "1  Declared roster", 34, INK, "700")
     for index, party in enumerate(submission["coverage"]["parties"]):
-        parts += text(88, 357 + index * 48, f'Party {party["party"]}', 32)
+        parts += text(88, 357 + index * 48, f"Party {party['party']}", 32)
     parts += text(88, 475, "Declared demonstration only", 26, MUTED)
 
     parts += text(608, 293, "2  Kept statements", 34, INK, "700")
-    for index, record in enumerate(sorted(assessment.history, key=lambda row: row.party)):
+    for index, record in enumerate(
+        sorted(assessment.history, key=lambda row: row.party)
+    ):
         y = 353 + index * 58
         parts += text(608, y, f"{record.party}  {record.state}", 28, INK, "700")
         parts += text(965, y, record.recorded_on or "undated", 24, MUTED, anchor="end")
@@ -298,7 +300,9 @@ def cover_plate() -> str:
 
     parts += rect(60, 560, 1480, 116, "none", LINE)
     parts += text(88, 608, "Input  JSON submission and review day", 29, INK, "700")
-    parts += text(88, 648, "Output  Findings, retained history and an optional envelope", 29)
+    parts += text(
+        88, 648, "Output  Findings, retained history and an optional envelope", 29
+    )
     parts += text(1512, 648, "No permission is issued", 29, MUTED, anchor="end")
     parts += close_canvas()
     return parts

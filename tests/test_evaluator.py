@@ -33,7 +33,9 @@ def test_unrecorded_party_is_unaccounted(silent_project) -> None:
         f for f in assessment.findings if f.status is RuleStatus.UNACCOUNTED
     ]
     assert unrecorded_findings
-    assert any("UNRECORDED" in reason for f in unrecorded_findings for reason in f.reasons)
+    assert any(
+        "UNRECORDED" in reason for f in unrecorded_findings for reason in f.reasons
+    )
 
 
 def test_empty_scan_fails_closed() -> None:
@@ -68,10 +70,11 @@ def test_blank_description_blocks_with_note() -> None:
 def test_out_of_scope_is_an_outcome() -> None:
     from dataclasses import replace
     from violet_line import CONSENT_RULES
-    project = AffectedProject(
-        description="Solo writing", tags=frozenset({"writing"})
+
+    project = AffectedProject(description="Solo writing", tags=frozenset({"writing"}))
+    assessment = review_project(
+        project, (replace(CONSENT_RULES[0], tags=frozenset({"data"})),), as_of=D
     )
-    assessment = review_project(project, (replace(CONSENT_RULES[0], tags=frozenset({"data"})),), as_of=D)
     assert assessment.status is LedgerStatus.OUT_OF_SCOPE
 
 
@@ -124,6 +127,7 @@ def test_deterministic_repeat(clean_project) -> None:
     second = canonical_assessment(review_project(clean_project, as_of=D))
     assert first == second
 
+
 def test_bad_as_of_type_raises() -> None:
     project = AffectedProject(description="p", tags=frozenset({"research"}))
     with pytest.raises(TypeError):
@@ -133,7 +137,9 @@ def test_bad_as_of_type_raises() -> None:
 def test_non_rule_registry_entry_fails_closed() -> None:
     project = AffectedProject(description="p", tags=frozenset({"research"}))
     assessment = review_project(
-        project, rules=("not-a-rule",), as_of=D  # type: ignore[list-item]
+        project,
+        rules=("not-a-rule",),
+        as_of=D,  # type: ignore[list-item]
     )
     assert assessment.status is LedgerStatus.UNACCOUNTED
     assert assessment.findings == ()
@@ -161,7 +167,9 @@ def test_malformed_evidence_registry_entry_fails_closed() -> None:
     project = AffectedProject(description="p", tags=frozenset({"research"}))
     assessment = review_project(project, rules=(rule,), as_of=D)
     assert assessment.status is LedgerStatus.UNACCOUNTED
-    assert any("malformed required evidence" in note for note in assessment.intake_notes)
+    assert any(
+        "malformed required evidence" in note for note in assessment.intake_notes
+    )
 
 
 def test_mixed_records_with_non_record_fail_closed() -> None:
@@ -174,6 +182,7 @@ def test_mixed_records_with_non_record_fail_closed() -> None:
     assert assessment.status is LedgerStatus.UNACCOUNTED
     assert len(assessment.intake_dispositions) == len(project.records)
     assert assessment.history[0].party == "a"
+
 
 def test_undigestable_registry_fails_closed() -> None:
     class BrokenRule(CR):

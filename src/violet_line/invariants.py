@@ -42,19 +42,21 @@ def check_rule_ids_distinct(rules: tuple[ConsentRule, ...]) -> RegistryCheck:
     trail unreadable.
     """
 
-    ids = [
-        getattr(rule, "id", None) if isinstance(rule, ConsentRule) else None
-        for rule in rules
-    ]
-    blank = [repr(identifier) for identifier in ids if not _text(identifier)]
-    countable = [
-        identifier
-        for identifier in ids
-        if isinstance(identifier, str) and identifier.strip()
-    ]
-    dupes = sorted(
-        {identifier for identifier in countable if countable.count(identifier) > 1}
-    )
+    blank: list[str] = []
+    countable: list[str] = []
+    for rule in rules:
+        if not isinstance(rule, ConsentRule):
+            blank.append(repr(rule))
+            continue
+        identifier = getattr(rule, "id", None)
+        if not isinstance(identifier, str) or not identifier.strip():
+            blank.append(repr(identifier))
+            continue
+        countable.append(identifier)
+    counts: dict[str, int] = {}
+    for identifier in countable:
+        counts[identifier] = counts.get(identifier, 0) + 1
+    dupes = sorted(identifier for identifier, count in counts.items() if count > 1)
     ok = bool(rules) and not dupes and not blank
     detail = "ok" if ok else f"duplicate ids: {dupes}; unusable ids: {blank}"
     return RegistryCheck("rule_ids_distinct", ok, detail)
@@ -73,8 +75,8 @@ def check_rule_fields_populated(rules: tuple[ConsentRule, ...]) -> RegistryCheck
             bad.append(f"{repr(rule)}:not a ConsentRule record")
             continue
         identifier = repr(getattr(rule, "id", "<missing id>"))
-        if not _text(getattr(rule, "title", None)) or not _text(
-            getattr(rule, "wire", None)
+        if not all(
+            intake_text(getattr(rule, field, None)) for field in ("id", "title", "wire")
         ):
             bad.append(f"{identifier}:blank or out-of-bounds rule text")
         evidence = getattr(rule, "required_evidence", None)
@@ -181,7 +183,7 @@ def check_evidence_labels_matchable(rules: tuple[ConsentRule, ...]) -> RegistryC
         if not isinstance(labels, tuple):
             bad.append(f"{rule_id}:evidence must be a tuple")
             continue
-        dupes = sorted({label for label in labels if labels.count(label) > 1})
+        dupes = sorted({repr(label) for label in labels if labels.count(label) > 1})
         if dupes:
             bad.append(f"{rule_id}:duplicate {dupes}")
         unmatchable: list[str] = []

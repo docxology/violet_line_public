@@ -82,24 +82,35 @@ def review_project(
     review_date = _resolve_review_date(as_of)
     notes: list[str] = []
     registry_notes: list[str] = []
-    kept, dispositions = (), ()
-    if not isinstance(project, AffectedProject):
-        return LedgerAssessment(
-            LedgerStatus.UNACCOUNTED,
-            (),
-            evaluated_as_of=review_date.isoformat(),
-            report_notes=("malformed project",),
-        )
-    try:
-        kept, dispositions = run_intake(project.records, as_of=review_date)
-    except ValueError as exc:
-        notes.append("INPUT_BOUNDARY_FAILURE: " + str(exc))
-    notes.extend(f"{f.code.value}: {f.detail}" for f in dispositions)
-    if not kept:
-        notes.append(
-            "empty consent scan set"
-            if not project.records
-            else "every submitted record was set aside by intake"
+    kept: tuple[ConsentRecord, ...] = ()
+    dispositions: tuple[IntakeFinding, ...] = ()
+    history: tuple[ConsentRecord, ...] = ()
+    coverage: tuple[CoverageFinding, ...] = ()
+    declarations: tuple[str, ...] = ()
+    boundary_failed = False
+    malformed_project = not isinstance(project, AffectedProject)
+    coverage_source: object = None
+    records_source: object = None
+    if malformed_project:
+        notes.append("malformed project")
+    else:
+        coverage_source = project.coverage
+        records_source = project.records
+        try:
+            kept, dispositions = run_intake(project.records, as_of=review_date)
+        except ValueError as exc:
+            boundary_failed = True
+            notes.append("INPUT_BOUNDARY_FAILURE: " + str(exc))
+        notes.extend(f"{f.code.value}: {f.detail}" for f in dispositions)
+        if not kept and not boundary_failed:
+            notes.append(
+                "empty consent scan set"
+                if not project.records
+                else "every submitted record was set aside by intake"
+            )
+        history = normalize(kept)
+        coverage = coverage_findings(project.coverage, history) + history_findings(
+            history
         )
         coverage = tuple(sorted(coverage, key=lambda f: (f.code, f.party, f.detail)))
         declarations = project_diagnostics(project)
