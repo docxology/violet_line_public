@@ -25,7 +25,7 @@ def normalize(records: tuple[ConsentRecord, ...]) -> tuple[ConsentRecord, ...]:
 def valid_supersession(prior: ConsentRecord, replacement: ConsentRecord) -> bool:
     """Check the declared boundary and strictly increasing effective day."""
     return (
-        prior.party == replacement.party
+        prior.party.strip() == replacement.party.strip()
         and prior.scope == replacement.scope
         and prior.material_id == replacement.material_id
         and prior.recorded_on is not None
@@ -37,32 +37,45 @@ def valid_supersession(prior: ConsentRecord, replacement: ConsentRecord) -> bool
 
 def history_findings(history: tuple[ConsentRecord, ...]) -> tuple[CoverageFinding, ...]:
     findings: set[tuple[str, str, str]] = set()
-    by_id = {}
+    by_id: dict[str, list[ConsentRecord]] = {}
     for record in history:
+        party = record.party.strip()
         if record.statement_id:
-            if record.statement_id in by_id:
-                findings.add(
-                    ("DUPLICATE_STATEMENT_ID", record.party, record.statement_id)
-                )
-            by_id[record.statement_id] = record
+            by_id.setdefault(record.statement_id, []).append(record)
         if not record.recorded_on:
-            findings.add(("UNDATED_STATEMENT", record.party, record.statement_id))
+            findings.add(("UNDATED_STATEMENT", party, record.statement_id))
         if (
             record.provenance is None
             or record.provenance.verification != "verified"
+            or record.provenance.authority == "unverified-third-party"
             or not record.provenance.available
         ):
-            findings.add(("UNVERIFIED_EVIDENCE", record.party, record.statement_id))
+            findings.add(("UNVERIFIED_EVIDENCE", party, record.statement_id))
+    for statement_id, records in by_id.items():
+        if len(records) > 1:
+            for record in records:
+                findings.add(
+                    ("DUPLICATE_STATEMENT_ID", record.party.strip(), statement_id)
+                )
     for record in history:
+        party = record.party.strip()
         for ref in record.supersedes:
-            prior = by_id.get(ref)
-            if prior is None or not valid_supersession(prior, record):
-                findings.add(("UNRESOLVED_SUPERSESSION", record.party, ref))
+            candidates = by_id.get(ref)
+            if (
+                candidates is None
+                or len(candidates) != 1
+                or not valid_supersession(candidates[0], record)
+            ):
+                findings.add(("UNRESOLVED_SUPERSESSION", party, ref))
         for other in history:
             if (
-                record.party == other.party
+                party == other.party.strip()
                 and record.scope == other.scope
-                and record.material_id == other.material_id
+                and (
+                    record.material_id == other.material_id
+                    or record.material_id == ""
+                    or other.material_id == ""
+                )
                 and record.state != other.state
                 and (
                     (record.effective_on or record.recorded_on)
@@ -74,7 +87,7 @@ def history_findings(history: tuple[ConsentRecord, ...]) -> tuple[CoverageFindin
                 findings.add(
                     (
                         "UNRESOLVED_CONFLICT",
-                        record.party,
+                        party,
                         "same boundary, conflicting or undated statements",
                     )
                 )

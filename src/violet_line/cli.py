@@ -47,7 +47,11 @@ def main(argv: list[str] | None = None) -> int:
                 assessment, __version__, args.subject, args.source_ref
             )
             artifact = json.dumps(
-                transport.canonical(), ensure_ascii=False, sort_keys=True, separators=(",", ":")
+                transport.canonical(),
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
             )
     except ValueError as error:
         parser.error(str(error))

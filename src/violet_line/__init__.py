@@ -63,6 +63,19 @@ from .version import __version__
 from .submission import review_json, review_file
 from .privacy import RestrictedEvidence, public_scope_export
 
+LINE_SET_BINDING = {
+    "schema": "line-set-binding/1",
+    "vocabulary_enums": (
+        "ConsentState",
+        "IntakeCode",
+        "LedgerStatus",
+        "RuleKind",
+        "RuleStatus",
+    ),
+    "registry": "CONSENT_RULES",
+    "digest": "registry_digest",
+}
+
 __all__ = [
     "CoverageManifest", "CoverageParty", "CoverageFinding", "Documentation",
     "EvidenceReference", "UseDeclaration", "RestrictedEvidence", "public_scope_export",
@@ -79,6 +92,7 @@ __all__ = [
     "LedgerAssessment",
     "LedgerEnvelope",
     "LedgerStatus",
+    "LINE_SET_BINDING",
     "RegistryCheck",
     "RULE_TAG_VOCABULARY",
     "RuleFinding",

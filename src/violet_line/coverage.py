@@ -15,11 +15,19 @@ def coverage_findings(manifest: CoverageManifest | None, history: tuple[ConsentR
         or not all(text(v) for v in manifest.limitations)
         or not isinstance(manifest.parties, tuple) or not manifest.parties
         or len(manifest.parties) > MAX_RECORDS
-        or (manifest.previous_digest and (not text(manifest.previous_digest) or not text(manifest.change_note)))
+        or not isinstance(manifest.previous_digest, str)
+        or not isinstance(manifest.change_note, str)
+        or (manifest.change_note != "" and not text(manifest.change_note))
+        or (
+            manifest.previous_digest != ""
+            and (not text(manifest.previous_digest) or not text(manifest.change_note))
+        )
     ):
         return (CoverageFinding("MALFORMED_MANIFEST", "", "boundary, limitations and nonempty roster required"),)
     findings: list[CoverageFinding] = []
     expected: list[str] = []
+    seen_entries: set[str] = set()
+    duplicate_identifier = False
     for entry in manifest.parties:
         if (
             not isinstance(entry, CoverageParty) or not text(entry.party)
@@ -27,7 +35,6 @@ def coverage_findings(manifest: CoverageManifest | None, history: tuple[ConsentR
             or entry.unit not in ("individual", "enumerated-cohort", "representative-assertion")
             or not isinstance(entry.members, tuple) or len(entry.members) > MAX_RECORDS
             or not all(text(member) for member in entry.members)
-            or len(set(entry.members)) != len(entry.members)
         ):
             findings.append(CoverageFinding("MALFORMED_MANIFEST", "", "unusable party declaration"))
             continue
@@ -40,8 +47,10 @@ def coverage_findings(manifest: CoverageManifest | None, history: tuple[ConsentR
         if entry.unit == "representative-assertion":
             findings.append(CoverageFinding("REPRESENTATION_UNRESOLVED", entry.party, "group assertion does not establish each member's statement"))
     if len(set(expected)) != len(expected):
+        duplicate_identifier = True
+    if duplicate_identifier:
         findings.append(CoverageFinding("DUPLICATE_MANIFEST_PARTY", "", "coverage identifiers must be distinct"))
-    recorded = {r.party for r in history}
+    recorded = {r.party.strip() for r in history}
     for party in sorted(set(expected) - recorded):
         findings.append(CoverageFinding("MISSING_PARTY_RECORD", party, "no kept statement; no state inferred"))
     return tuple(sorted(findings, key=lambda f: (f.code, f.party, f.detail)))

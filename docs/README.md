@@ -14,4 +14,10 @@ For local work, see the [development guide](development.md) and the
 and [edition guide](publication.md) cover native figures and configured PDF
 and HTML outputs.
 
-The [release index](releases/README.md) records the GitHub editions.
+The current working paper is version 0.6.0, dated December 24, 2026, with no
+version DOI minted for this edition. Its concept DOI is
+`10.5281/zenodo.22833487`; the prior 0.5.0 edition is recorded at
+`10.5281/zenodo.25069476` and the historical 0.1.0 paper at
+`10.5281/zenodo.22833488`. The [release index](releases/README.md) records
+publication history, and the [edition guide](publication.md) records the
+current qualification and disclosure procedure.

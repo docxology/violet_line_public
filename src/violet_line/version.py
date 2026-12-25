@@ -5,7 +5,7 @@ The package version tracks the code surface; the registry digest (see
 content. Reviewers can pin both when citing an assessment.
 """
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 # Native contract revisions are independent of package publication metadata.
 ASSESSMENT_SCHEMA = "violet.assessment/3.0"

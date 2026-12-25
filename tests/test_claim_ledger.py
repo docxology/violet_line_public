@@ -13,6 +13,8 @@ from pathlib import Path
 from violet_line import (
     CONSENT_RULES,
     RULE_TAG_VOCABULARY,
+    ConsentState,
+    IntakeCode,
     RuleKind,
     all_invariants,
     registry_digest,
@@ -41,16 +43,15 @@ def _rows() -> dict[str, int]:
 
 def _derived() -> dict[str, int]:
     rules = CONSENT_RULES
-    tag_reach: dict[str, int] = {}
-    tag_burden: dict[str, int] = {}
-    for tag in sorted(RULE_TAG_VOCABULARY):
-        applicable = [rule for rule in rules if tag in rule.tags]
-        tag_reach[tag] = len(applicable)
-        tag_burden[tag] = sum(len(rule.required_evidence) for rule in applicable)
     return {
         "rule-count": len(rules),
         "rule-family-count": len(RuleKind),
         "tag-vocabulary-size": len(RULE_TAG_VOCABULARY),
+        "consent-state-count": len(ConsentState),
+        "intake-disposition-count": len(IntakeCode),
+        "research-applicable-rule-count": sum(
+            1 for rule in rules if "research" in rule.tags
+        ),
         "structural-invariant-count": len(all_invariants(rules)),
         "registry-digest-hex-length": len(registry_digest(rules)),
         "figure-plate-count": len(FIGURE_PLATES),

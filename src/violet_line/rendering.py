@@ -24,10 +24,20 @@ print(r.render_combined_web(sources, m, "violet_line"))
 '''
 
 
-def render_manuscript() -> None:
+def render_manuscript(root: Path = ROOT) -> None:
+    """Invoke the pinned external renderer for ``root`` in its own environment."""
+
     engine = os.environ.get("VIOLET_TEMPLATE_ROOT")
     interpreter = os.environ.get("VIOLET_RENDER_PYTHON")
     if not engine or not interpreter:
-        raise ValueError("VIOLET_TEMPLATE_ROOT and VIOLET_RENDER_PYTHON must name an isolated engine and its external runtime")
-    subprocess.run([interpreter, "-c", _RENDER, str(ROOT)], cwd=Path(engine), check=True,
-                   env={**os.environ, "PYTHONPATH": str(Path(engine).resolve())})
+        raise ValueError(
+            "VIOLET_TEMPLATE_ROOT and VIOLET_RENDER_PYTHON must name an "
+            "isolated engine and its external runtime"
+        )
+    engine_root = Path(engine).resolve()
+    subprocess.run(
+        [interpreter, "-c", _RENDER, str(Path(root).resolve())],
+        cwd=engine_root,
+        check=True,
+        env={**os.environ, "PYTHONPATH": str(engine_root)},
+    )

@@ -6,10 +6,13 @@ authors:
     given-names: Daniel Ari
     orcid: "https://orcid.org/0000-0001-6232-9096"
     affiliation: "Active Inference Institute"
-version: 0.5.0
+version: 0.6.0
 identifiers:
   - type: url
     value: "https://github.com/docxology/violet_line_public"
+  - type: doi
+    value: "10.5281/zenodo.22833487"
+    description: "Publication family concept identifier"
 license: Apache-2.0
 repository-code: "https://github.com/docxology/violet_line_public"
 keywords:
@@ -25,14 +28,20 @@ preferred-citation:
       given-names: Daniel Ari
       orcid: "https://orcid.org/0000-0001-6232-9096"
       affiliation: "Active Inference Institute"
-  doi: "10.5281/zenodo.25069476"
-  version: "0.5.0"
-  date-released: "2026-12-10"
-  identifiers:
-    - type: doi
-      value: "10.5281/zenodo.22833487"
-      description: "Publication family"
+  version: "0.6.0"
+  date-released: "2026-12-24"
 references:
+  - type: report
+    title: "Violet Line: Reviewing Records of Affected-Party Consent"
+    authors:
+      - family-names: Friedman
+        given-names: Daniel Ari
+        orcid: "https://orcid.org/0000-0001-6232-9096"
+        affiliation: "Active Inference Institute"
+    doi: "10.5281/zenodo.25069476"
+    version: "0.5.0"
+    date-released: "2026-12-10"
+    notes: "Prior working paper edition, version 0.5.0, issued 2026-12-10."
   - type: report
     title: "The Violet Line: A Consent Ledger of Affected Parties"
     authors:

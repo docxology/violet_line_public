@@ -44,6 +44,42 @@ def test_every_plate_renders_svg() -> None:
         assert svg.rstrip().endswith("</svg>")
 
 
+def test_every_plate_parses_as_svg_xml() -> None:
+    for plate in FIGURE_PLATES:
+        root = ElementTree.fromstring(str(plate.render()))
+        assert root.tag.endswith("svg")
+        texts = [node for node in root.iter() if node.tag.endswith("text")]
+        assert texts, plate.name
+
+
+def test_every_plate_respects_legibility_floor() -> None:
+    for plate in FIGURE_PLATES:
+        root = ElementTree.fromstring(str(plate.render()))
+        sizes = [
+            int(node.attrib["font-size"])
+            for node in root.iter()
+            if node.tag.endswith("text")
+        ]
+        assert sizes, plate.name
+        assert min(sizes) >= MIN_TEXT_SIZE, plate.name
+
+
+def test_plate_names_and_labels_are_unique() -> None:
+    names = [plate.name for plate in FIGURE_PLATES]
+    labels = [plate.label for plate in FIGURE_PLATES]
+    assert len(names) == len(set(names))
+    assert len(labels) == len(set(labels))
+    assert all(label.startswith("fig:") for label in labels)
+
+
+def test_plates_have_nonempty_alt_and_caption() -> None:
+    for plate in FIGURE_PLATES:
+        assert plate.caption.strip(), plate.name
+        assert plate.alt.strip(), plate.name
+        assert plate.interpretive_claim.strip(), plate.name
+        assert plate.epistemic_boundary.strip(), plate.name
+
+
 def test_question_plate_names_the_refusal() -> None:
     svg = question_plate()
     assert "permission-scraping" in svg

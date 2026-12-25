@@ -1,20 +1,44 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "violet_line"
-version = "0.5.0"
+version = "0.6.0"
 description = "Check a project's affected-party consent records against declared documentation rules"
+readme = "README.md"
 authors = [{name = "Daniel Ari Friedman", email = "daniel@activeinference.institute"}]
 requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "LICENSE-PROSE", "tests/fixtures/pinned_consumer/LICENSE"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Security",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/docxology/violet_line_public"
+Repository = "https://github.com/docxology/violet_line_public"
+Issues = "https://github.com/docxology/violet_line_public/issues"
 
 [project.scripts]
 violet-line = "violet_line.cli:main"
 
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.setuptools.package-data]
-violet_line = ["affected-parties.json"]
+violet_line = ["affected-parties.json", "py.typed"]
 
 [dependency-groups]
 dev = ["pytest>=7.4.0", "pytest-cov>=4.1.0", "ruff>=0.6.0"]

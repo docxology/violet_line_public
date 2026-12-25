@@ -4,9 +4,18 @@ import json
 
 import pytest
 
-from violet_line import canonical_assessment, review_file
+from violet_line import __version__, canonical_assessment, review_file
 from violet_line.cli import main
 from violet_line.figures.plates import WORKED_REVIEW_DAY
+
+
+def _valid_submission(tmp_path):
+    source = tmp_path / "valid.json"
+    source.write_text(
+        json.dumps({"description": "p", "tags": ["research"], "records": []}),
+        encoding="utf-8",
+    )
+    return source
 
 
 def test_cli_report_reference_is_the_digest_of_the_exact_output(tmp_path, capsysbinary):

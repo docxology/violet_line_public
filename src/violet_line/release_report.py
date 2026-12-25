@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 import subprocess
 import platform
 import xml.etree.ElementTree as ET
@@ -13,17 +14,42 @@ import xml.etree.ElementTree as ET
 from .release_artifacts import ROOT
 from .version import __version__
 
+_REGISTRY_DIGEST_LINE = re.compile(r"registry_digest: [0-9a-f]{64}")
+
+
+def _required_text(verification: Path, name: str) -> str:
+    path = verification / f"{name}.log"
+    if not path.is_file():
+        raise ValueError("missing gate receipt: " + name)
+    return path.read_text(encoding="utf-8")
+
+
+def _report_issues(root: Path) -> None:
+    for name in ("rendered_provenance.json", "validation_report.json"):
+        path = root / "output/reports" / name
+        if not path.is_file():
+            raise ValueError("missing report: " + name)
+        try:
+            content = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise ValueError("invalid report: " + name) from error
+        if not isinstance(content, (dict, list)) or not content:
+            raise ValueError("empty report: " + name)
+
 
 def release_packet(root: Path = ROOT) -> str:
     verification = root / "output/verification"
     suites = ET.parse(verification / "junit.xml").getroot().findall("testsuite")
     if not suites or sum(int(s.attrib["tests"]) for s in suites) == 0:
         raise ValueError("empty test receipt")
-    if any(int(s.attrib[k]) for s in suites for k in ("failures", "errors", "skipped")):
+    if red:
         raise ValueError("non-green test receipt")
-    coverage = json.loads((verification / "coverage.json").read_text())["totals"][
-        "percent_covered"
-    ]
+    try:
+        coverage = json.loads(
+            (verification / "coverage.json").read_text(encoding="utf-8")
+        )["totals"]["percent_covered"]
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        raise ValueError("missing or invalid coverage receipt") from error
     if (
         type(coverage) not in (int, float)
         or not 0 <= coverage <= 100
@@ -35,11 +61,10 @@ def release_packet(root: Path = ROOT) -> str:
     for name, success in (
         ("lint", "All checks passed!"),
         ("types", "0 errors, 0 warnings"),
-        ("registry", "PASS"),
         ("publication", "PASS"),
         ("pdf-check", "No syntax or stream encoding errors"),
     ):
-        if success not in (verification / f"{name}.log").read_text():
+        if success not in _required_text(verification, name):
             raise ValueError("missing successful gate receipt: " + name)
     tests = sum(int(s.attrib["tests"]) for s in suites)
     implementation = subprocess.run(
@@ -55,8 +80,11 @@ def release_packet(root: Path = ROOT) -> str:
         "output/web/index.html",
         "output/figures/figure_registry.json",
     ):
+        path = root / relative
+        if not path.is_file():
+            raise ValueError("missing release artifact: " + relative)
         hashes.append(
-            f"| `{relative}` | `{hashlib.sha256((root / relative).read_bytes()).hexdigest()}` |"
+            f"| `{relative}` | `{hashlib.sha256(path.read_bytes()).hexdigest()}` |"
         )
     return f"""# v{__version__} qualification
 
@@ -77,7 +105,8 @@ identities in the release ledger for the selected candidate.
 """
 
 
-def write_release_packet() -> str:
-    path = ROOT / "docs/releases" / f"v{__version__}.md"
-    path.write_text(release_packet(), encoding="utf-8")
-    return str(path.relative_to(ROOT))
+def write_release_packet(root: Path = ROOT) -> str:
+    path = root / "docs/releases" / f"v{__version__}.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(release_packet(root), encoding="utf-8")
+    return str(path.relative_to(root))

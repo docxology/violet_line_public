@@ -2,29 +2,29 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date
 
 from .coverage import coverage_findings
 from .declarations import project_diagnostics
 from .enums import LedgerStatus, RuleKind, RuleStatus
 from .history import history_findings, normalize
 from .identity import NORMALIZATION, PROFILE, digest
-from .intake import MAX_RECORDS, calendar_date, run_intake, text
+from .intake import MAX_RECORDS, resolve_review_date, run_intake, text
 from .obligations import OBLIGATIONS, rule_finding
-from .records import AffectedProject, ConsentRule, LedgerAssessment
+from .records import (
+    AffectedProject,
+    ConsentRecord,
+    ConsentRule,
+    CoverageFinding,
+    IntakeFinding,
+    LedgerAssessment,
+    RuleFinding,
+)
 from .registry import CONSENT_RULES, RULE_TAG_VOCABULARY
 from .serialization import registry_digest
 from .version import ASSESSMENT_SCHEMA, EVALUATOR_VERSION, __version__
 
-
-def _resolve_review_date(as_of: str | date | None) -> date:
-    if as_of is None:
-        return date.today()
-    if isinstance(as_of, str):
-        return calendar_date(as_of)
-    if isinstance(as_of, date) and not isinstance(as_of, datetime):
-        return as_of
-    raise TypeError("as_of must be None, YYYY-MM-DD, or datetime.date without time")
+_resolve_review_date = resolve_review_date
 
 
 def _registry_shape_error(rules: tuple[ConsentRule, ...]) -> str | None:
@@ -101,11 +101,9 @@ def review_project(
             if not project.records
             else "every submitted record was set aside by intake"
         )
-    history = normalize(kept)
-    coverage = coverage_findings(project.coverage, history) + history_findings(history)
-    coverage = tuple(sorted(coverage, key=lambda f: (f.code, f.party, f.detail)))
-    declarations = project_diagnostics(project)
-    notes.extend(declarations)
+        coverage = tuple(sorted(coverage, key=lambda f: (f.code, f.party, f.detail)))
+        declarations = project_diagnostics(project)
+        notes.extend(declarations)
     if not isinstance(rules, tuple):
         registry_notes.append("registry must be an explicit tuple")
         rules = ()
@@ -127,18 +125,22 @@ def review_project(
                 "registry_digest": reg_digest,
                 "review_date": review_date.isoformat(),
                 "project_digest": digest(project),
-                "coverage_manifest_digest": digest(project.coverage),
-                "raw_submission_digest": digest(project.records),
+                "coverage_manifest_digest": digest(coverage_source),
+                "raw_submission_digest": digest(records_source),
                 "normalized_history_digest": digest(history),
                 "normalization_policy": NORMALIZATION,
                 "canonicalization_profile": PROFILE,
             }.items()
         )
     )
-    findings = ()
+    findings: tuple[RuleFinding, ...] = ()
     status = LedgerStatus.UNACCOUNTED
-    boundary_failed = any(note.startswith("INPUT_BOUNDARY_FAILURE") for note in notes)
-    if not registry_notes and not declarations and not boundary_failed:
+    if (
+        not malformed_project
+        and not registry_notes
+        and not declarations
+        and not boundary_failed
+    ):
         applicable = tuple(
             sorted(
                 (r for r in rules if r.tags & frozenset(project.tags)),

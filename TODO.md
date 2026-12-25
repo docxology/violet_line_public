@@ -1,5 +1,12 @@
 # TODO
 
-## Workflowz review — 2026-11-10
-
-No actionable findings from the bounded evidence packet. Inspected project guidance, README, runtime/tooling configuration, available runtime and figure-adapter excerpts, and relevant tests/fixtures. Visible exception handling and test doubles are contextual rather than silent production substitutes. Coverage excludes most of the 61 source files and unexcerpted portions of supplied files. Re-review on a concrete failure or source change.
+- Evaluate the instrument on real project dossiers with independent reviewers;
+  current evidence is synthetic fixtures and behavioral tests.
+- Extend disclosure-review tooling and external evidence-operator integration
+  beyond the local `RestrictedEvidence` demonstration.
+- Explore external vocabulary interoperability while preserving exact,
+  locally declared descriptor comparison.
+- Qualify a future published edition through the pinned external renderer;
+  the current 0.6.0 working edition has no minted version DOI.
+- Revisit line-set and witness-register admission through their maintainer
+  review workflows rather than treating prepared inputs as admitted.

@@ -35,10 +35,17 @@ reader; `UNACCOUNTED`/`OUT_OF_SCOPE` here), never an exception.
 ## Verify
 
 ```
-uv sync
-uv run pytest tests/ --cov=src --cov-report=term   # all green, cov >= 90
-uv run ruff check src tests scripts
-uv run python scripts/build_figures.py
-uv run pytest tests/test_formalism_claim_ledger.py
-uv run python scripts/check_registry.py
+uv sync --locked
+uv run --no-sync ruff format --check src tests scripts
+uv run --no-sync ruff check src tests scripts
+uv run --no-sync pytest tests/ --cov=src --cov-report=term   # all green, cov >= 90
+uv tool run --from basedpyright==1.40.2 basedpyright --pythonpath .venv/bin/python
+uv run --no-sync python scripts/check_registry.py
+uv run --no-sync python scripts/gen_formalism_ledger.py
+uv run --no-sync python scripts/check_publication.py
+uv run --no-sync python scripts/build_figures.py
 ```
+
+After installing a built wheel or sdist in an isolated environment, run that
+environment's Python on `scripts/check_distribution.py` to verify metadata,
+packaged resources, and canonical CLI round-trip output.

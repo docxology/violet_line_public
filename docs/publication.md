@@ -6,7 +6,10 @@ The [release index](releases/README.md) records publication history and the
 relationship between the clean source and the earlier editions.
 
 For each new source release, verify metadata, tests, distribution
-installs, renders, and hashes on the commit selected for publication. Obtain
+installs, renders, and hashes on the commit selected for publication. The
+current working paper is version 0.6.0, dated December 24, 2026: its concept
+DOI is `10.5281/zenodo.22833487`, the prior 0.5.0 version DOI is
+`10.5281/zenodo.25069476`, and no 0.6.0 version DOI has been minted. Obtain
 an independent read-only audit of that complete diff. Repository-wide
 publication requires prior approval of the reachable history and associated
 GitHub surfaces. The exact candidate and disclosure decision belong in
@@ -33,7 +36,8 @@ release date once established.
 
 Run the [source and distribution gates](development.md), then the registered
 Template render and validation from the exact candidate. Verify the cover,
-combined HTML, figure descriptions, and archive hashes. The dated receipt
+combined HTML, figure descriptions, and archive hashes. Set
+`paper.cover.alt` to the cover plate's registered alt text. The dated receipt
 records the source SHA and tree, commands, renderer versions, independent
 review, and local and hosted results.
 
@@ -41,10 +45,12 @@ Confirm the production Zenodo record and reserve the next version DOI when
 the new deposit uses the historical paper concept. Finalize the approved
 resource type, version, authorship, affiliations, and license against the
 actual uploaded files. Set `publication.doi` to the verified concept DOI
-for the cover, then record the immutable edition in `publication.version_doi`
-and `publication.version_record`. Link to the exact version DOI in the
-manuscript and re-render the packet. Keep the previous version DOI in
-historical references and `publication.prior_version_doi`.
+for the cover. When a deposit mints a version DOI, record the immutable
+edition in `publication.version_doi` and `publication.version_record`, link
+to that exact version DOI, and re-render the packet. Leave both fields absent
+when no version DOI has been minted; keep the previous edition DOI in
+`publication.prior_version_doi` and present it as historical. Never fabricate
+a version DOI.
 
 After qualification and exposure clearance, annotate the release tag, push
 the approved source and tag through the repository lease, and read back the
@@ -55,7 +61,7 @@ version and reconcile the result before retrying any ambiguous publication.
 
 ## Isolated rendering
 
-Use a separate template checkout and install its [system prerequisites](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/START_HERE.md#step-0-install-prerequisites). Put a `pandoc-crossref` binary built for your Pandoc version on `PATH`. For the native figure build, install librsvg so `rsvg-convert` is available.
+Use a separate template checkout and install its [system prerequisites](https://github.com/docxology/template/blob/9a258000e7d762e77f554fe416d1aa21f269d7ee/START_HERE.md#step-0-install-prerequisites). Put a `pandoc-crossref` binary built for your Pandoc version on `PATH`. For the native figure build, install librsvg so `rsvg-convert` is available.
 
 Run from the Violet project root.
 
@@ -67,7 +73,7 @@ project_checkout="$(pwd -P)"
 render_parent="$(mktemp -d)"
 git clone https://github.com/docxology/template.git "$render_parent/template"
 cd "$render_parent/template"
-git checkout --detach 87704feae0a4490ef7dad9c931d268e8c30273c2
+git checkout --detach 9a258000e7d762e77f554fe416d1aa21f269d7ee
 uv sync --locked
 mkdir -p projects/working
 ln -s "$project_checkout" projects/working/violet_line

@@ -37,14 +37,17 @@ identifiers (`evidence`) from `unmet_obligations`.
 | ask-before-include | recording_scope | A non-UNRECORDED statement and verbatim scope for each kept party |
 | decline-recorded | recording | Recorded states retained, including DECLINED; no consent-only test |
 | withdrawal-honored | withdrawal | Recording with a usable declared capture date and effective date (defaulting to capture date), plus an available removal/fencing-note reference for each withdrawal |
-| scope-matched | scope | Current-as-reviewed use tied to an exact unretired statement, material, scope and descriptors; unresolved refusal/withdrawal blocks the use documentation |
+| scope-matched | scope | Current-as-reviewed use tied to an exact unretired statement, material, scope and nonempty descriptors; unresolved refusal/withdrawal blocks the use documentation |
 | absence-never-inferred | recording | Explicit UNRECORDED remains unsatisfied; an omitted party generates a finding, never an invented statement |
 | intermediaries-checked | intermediaries | Available intermediary-note references for each declared record party |
-| downstream-visible | downstream | Scope predicate plus destination and scope-reference declarations for each transfer |
+| downstream-visible | downstream | Scope predicate with nonempty descriptors plus destination and scope-reference declarations for each transfer |
 
 All shipped predicates report ambiguous conflicts. Scope and downstream
 predicates always reject unresolved conflicts, duplicate statement identities
 and invalid supersession, independently of the custom recording-rule flag.
+A scope or downstream predicate requires a nonempty descriptor set on both
+the matched statement and declared use; an empty descriptor list cannot
+establish scope documentation.
 A custom recording-only
 rule may account for all-declined, all-withdrawn, or mixed recorded states.
 That outcome never permits including their material. A recording predicate
@@ -73,14 +76,21 @@ and `change_note` permit an explicit review trail. They do not authenticate
 the old manifest. Preserve both versions when contesting a scope change.
 
 The raw submission is an ordered sequence. Intake dispositions and kept
-input preserve that order. Normalized history collapses exact duplicate
-statements after party trimming and state uppercasing, sorts annotations and
-supersession references, and sorts complete normalized statements. Different
-scope, material, evidence, date or identifier means a different statement.
-Distinct records sharing an identifier produce a diagnostic. No last-row
-winner exists. Conflicting same-boundary states at the same effective date,
-or where dates are missing, remain unresolved. Refusals and withdrawals are
-retained even when later statements explicitly supersede them.
+input preserve that order. Party identifiers are trimmed of leading and
+trailing whitespace before normalization and comparison; state values are
+trimmed and uppercased. Normalized history collapses exact duplicate
+statements, sorts annotations and supersession references, and sorts complete
+normalized statements. Different scope, material, evidence, date or
+identifier means a different statement. Distinct records sharing a statement
+identifier produce a diagnostic for every party that carries the identifier;
+a supersession reference to a shared identifier remains unresolved rather
+than selecting one row. No last-row winner exists. Conflicting same-boundary
+states at the same effective date, or where dates are missing, remain
+unresolved. Refusals and withdrawals are retained even when later statements
+explicitly supersede them. A refusal or withdrawal with an empty material
+identifier blocks material-specific use documentation for that party unless a
+valid same-boundary supersession retires it; an empty material identifier does
+not satisfy a material-specific consent match.
 
 `recorded_on` is when the statement was captured in the ledger, not a finding
 about when consent happened. `effective_on` optionally declares a different
@@ -100,8 +110,8 @@ the referenced statement from current-use documentation on the replacement's
 effective day, including when both statements are CONSENTED and their
 descriptors differ. Before that day the replacement is future evidence and
 does not retire the prior statement. A newer row without an explicit valid
-reference does not retire anything. Invalid or cross-boundary references
-remain unresolved, not evidence of retirement.
+reference does not retire anything. Invalid, cross-boundary, or ambiguous
+references remain unresolved, not evidence of retirement.
 
 A renewal for an exact use requires its own dated scope, material, descriptors
 and available verified provenance, with explicit references to prior
@@ -118,8 +128,13 @@ conservative: unrecognized or ambiguous language cannot be broadened. Each
 use binds a party, statement identifier, material identifier/digest, verbatim
 scope and descriptors. Transfer declarations additionally carry destination
 and scope reference. These checks inspect declarations, not an actual remote
-recipient or every offline copy. An export naming unavailable scope fails at
-the export API. Violet cannot prevent copying outside that boundary.
+recipient or every offline copy. An export naming unavailable scope fails at the export API. `public_scope_export`
+emits `violet.scope-notice/1.1`. It accepts a tuple or list of nonblank
+Unicode scalar statement identifiers and rejects a bare string, blank
+identifier, or other collection shape. Each notice carries the statement's
+recorded `state` and a `retired` flag indicating valid explicit supersession in
+the reviewed history, alongside the scope, material identifier, and
+descriptors. Violet cannot prevent copying outside that boundary.
 
 Use declarations describe current use as of the review day. They have no
 historical-use date, and the evaluator does not reconstruct past use or
@@ -164,10 +179,14 @@ diagnostics, never a fabricated valid empty ledger. Both `review_json` and
 including malformed JSON, unsupported schemas, and unavailable files. Invalid
 caller review dates are API errors, not report diagnostics. Valid review days
 are stored as ISO calendar dates on failure reports as well as completed
-reviews. Limits are implementation constants, not manuscript measurements.
+reviews. Calendar day parsing is owned by `violet_line.intake.calendar_date` and
+`resolve_review_date`, shared by evaluator, JSON/file submission, envelope,
+and privacy-view checks. Limits are implementation constants, not manuscript measurements.
 A bounded diagnostic carries disposition and a usable party identifier, not
-the whole private submission. Keep the original evidence in restricted
-storage for inspection.
+the whole private submission. Malformed JSON record objects retain a usable
+party identifier when one is present, and distinct malformed raw inputs keep
+distinct raw identities. Keep the original evidence in restricted storage for
+inspection.
 Duplicate JSON object members (including escape-equivalent names) and non-JSON
 NaN/Infinity constants reject the whole submission. A later member never
 replaces a declared state, availability flag, or collection silently. Repeated
@@ -225,8 +244,12 @@ shape and keeps outcomes opaque. It does not dereference the report or verify
 payload integrity. Violet's report-binding helper checks the report digest,
 date, registry, Violet identity, schema and outcome; it is not a signature.
 Subject and transport source references are caller declarations, outside that
-helper's native-report binding. The envelope factory requires Unicode scalar
-strings for both: surrogate code points are rejected rather than repaired or
+helper's native-report binding. Enveloping requires a nonempty Unicode scalar
+registry digest and a recorded `registry_version` identity matching the
+caller's pinned version; an assessment missing either is refused. The
+assessment's review day must be a valid `YYYY-MM-DD` calendar date. The
+envelope factory requires Unicode scalar strings for both subject and source
+references: surrogate code points are rejected rather than repaired or
 normalized. Empty or whitespace-only subject strings remain allowed. Source
 references must be nonblank strings supplied in a tuple or list; bare strings,
 bytes, mappings, and other container shapes are rejected. The factory detaches

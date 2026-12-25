@@ -23,8 +23,44 @@ def test_expected_exports() -> None:
         "ENVELOPE_SCHEMA",
         "SCOPE_AND_NONCLAIMS",
         "VIOLET_LINE_ID",
+        "LINE_SET_BINDING",
     ):
         assert name in violet_line.__all__
+
+
+def test_line_set_binding_shape_and_exports() -> None:
+    binding = violet_line.LINE_SET_BINDING
+    assert binding == {
+        "schema": "line-set-binding/1",
+        "vocabulary_enums": (
+            "ConsentState",
+            "IntakeCode",
+            "LedgerStatus",
+            "RuleKind",
+            "RuleStatus",
+        ),
+        "registry": "CONSENT_RULES",
+        "digest": "registry_digest",
+    }
+    assert isinstance(binding["vocabulary_enums"], tuple)
+    assert len(set(binding["vocabulary_enums"])) == len(binding["vocabulary_enums"])
+    assert binding["registry"] in violet_line.__all__
+    assert binding["digest"] in violet_line.__all__
+    for name in binding["vocabulary_enums"]:
+        assert name in violet_line.__all__
+        assert isinstance(getattr(violet_line, name), type)
+
+
+def test_line_set_binding_enumerates_all_exported_root_enums() -> None:
+    from enum import Enum
+
+    exported_enums = {
+        name
+        for name in violet_line.__all__
+        if isinstance(getattr(violet_line, name), type)
+        and issubclass(getattr(violet_line, name), Enum)
+    }
+    assert set(violet_line.LINE_SET_BINDING["vocabulary_enums"]) == exported_enums
 
 
 def test_line_id_and_schema() -> None:
@@ -60,7 +96,14 @@ def test_envelope_refuses_missing_digest() -> None:
 
     with pytest.raises(ValueError):
         ledger_envelope(
-            LedgerAssessment(LedgerStatus.UNACCOUNTED, (), (), "2026-08-29", ""),
+            LedgerAssessment(
+                LedgerStatus.UNACCOUNTED,
+                (),
+                (),
+                "2026-08-29",
+                "",
+                identity=(("registry_version", "0.0.0"),),
+            ),
             "0.0.0",
             "s",
         )

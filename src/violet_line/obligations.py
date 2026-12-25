@@ -33,18 +33,19 @@ def scope_gaps(
     if not project.uses:
         gaps.add("USE_DECLARATION_MISSING")
     for use in project.uses:
-        matches = [
+        use_party = use.party.strip()
+        statement_matches = [
             r
             for r in history
-            if r.statement_id
-            and r.statement_id == use.statement_id
-            and r.party == use.party
-            and r.material_id == use.material_id
+            if use.statement_id and r.statement_id == use.statement_id
         ]
-        if len(matches) != 1:
-            gaps.add("SCOPE_EVIDENCE_MISSING:" + use.party)
+        if len(statement_matches) != 1:
+            gaps.add("SCOPE_EVIDENCE_MISSING:" + use_party)
             continue
-        record = matches[0]
+        record = statement_matches[0]
+        if record.party != use_party or record.material_id != use.material_id:
+            gaps.add("SCOPE_EVIDENCE_MISSING:" + use_party)
+            continue
         if (
             record.state != "CONSENTED"
             or not record.scope
@@ -57,23 +58,24 @@ def scope_gaps(
             or record.provenance.verification != "verified"
             or record.provenance.authority == "unverified-third-party"
         ):
-            gaps.add("FRESH_SCOPE_DOCUMENTATION_REQUIRED:" + use.party)
+            gaps.add("FRESH_SCOPE_DOCUMENTATION_REQUIRED:" + use_party)
         for other in history:
-            if other.party != record.party or other.material_id != record.material_id:
+            if other.party != record.party:
+                continue
+            if other.material_id not in (record.material_id, ""):
                 continue
             if record.statement_id in other.supersedes and valid_supersession(
                 record, other
             ):
-                gaps.add("SUPERSEDED_SCOPE_DOCUMENTATION:" + use.party)
-            if other.state in ("DECLINED", "WITHDRAWN") and (
-                not other.recorded_on
-                or not record.recorded_on
-                or (other.effective_on or other.recorded_on)
-                >= (record.effective_on or record.recorded_on)
-                or not other.statement_id
-                or other.statement_id not in record.supersedes
-            ):
-                gaps.add("REFUSAL_OR_WITHDRAWAL_REQUIRES_REVIEW:" + use.party)
+                gaps.add("SUPERSEDED_SCOPE_DOCUMENTATION:" + use_party)
+            if other.state in ("DECLINED", "WITHDRAWN"):
+                superseded = bool(
+                    other.statement_id
+                    and other.statement_id in record.supersedes
+                    and valid_supersession(other, record)
+                )
+                if not superseded:
+                    gaps.add("REFUSAL_OR_WITHDRAWAL_REQUIRES_REVIEW:" + use_party)
     return tuple(sorted(gaps))
 
 
@@ -121,7 +123,7 @@ def rule_finding(
         gaps.update(scope_gaps(project, history))
     if rule.obligation == "downstream":
         gaps.update(
-            "DOWNSTREAM_NOTICE_MISSING:" + u.party
+            "DOWNSTREAM_NOTICE_MISSING:" + u.party.strip()
             for u in project.uses
             if not text(u.destination) or not text(u.scope_reference)
         )
@@ -138,7 +140,9 @@ def rule_finding(
     if rule.obligation == "intermediaries":
         required_docs = {(r.party, "intermediary_note") for r in history}
     available = {
-        (d.party, d.label) for d in project.documentation if d.available and d.reference
+        (d.party.strip(), d.label)
+        for d in project.documentation
+        if d.available and d.reference
     }
     gaps.update(
         "DOCUMENTATION_MISSING:" + party + ":" + label

@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .enums import LedgerStatus
+from .intake import calendar_date
 from .records import LedgerAssessment
 from .serialization import assessment_digest
 
@@ -69,6 +71,18 @@ def _scalar_text(value: object) -> bool:
     return True
 
 
+def _calendar_text(value: object) -> bool:
+    """True when ``value`` is a valid YYYY-MM-DD calendar date string."""
+
+    if not isinstance(value, str):
+        return False
+    try:
+        calendar_date(value)
+    except ValueError:
+        return False
+    return True
+
+
 def ledger_envelope(
     assessment: LedgerAssessment,
     registry_version: str,
@@ -78,21 +92,38 @@ def ledger_envelope(
     """Build an envelope from a completed assessment.
 
     ``registry_version`` is the caller's pinned package version; the digest
-    and report reference come from the assessment itself. The assessment's
-    status must be textual — an empty digest means the assessment was not
-    scorable and cannot be enveloped honestly.
+    and report reference come from the assessment itself. The assessment
+    must be a scored ``LedgerAssessment`` with a ``LedgerStatus``, a
+    non-empty registry digest, a valid review calendar date, and an identity
+    whose ``registry_version`` equals the caller's pinned version.
     Subject text may be empty. Transport text must contain only Unicode
     scalar values; references must be nonblank strings in a tuple or list.
     References are detached without trimming, sorting, or normalization.
     """
 
-    if not assessment.registry_digest:
+    if not isinstance(assessment, LedgerAssessment):
+        raise ValueError("assessment must be a LedgerAssessment")
+    if not isinstance(assessment.status, LedgerStatus):
+        raise ValueError("assessment status must be a LedgerStatus")
+    if (
+        not isinstance(assessment.registry_digest, str)
+        or not assessment.registry_digest
+        or not _scalar_text(assessment.registry_digest)
+    ):
         raise ValueError(
             "assessment has no registry digest; an unscorable assessment "
             "cannot be enveloped"
         )
-    expected_version = dict(assessment.identity).get("registry_version")
-    if expected_version is not None and expected_version != registry_version:
+    if not _scalar_text(registry_version) or not registry_version.strip():
+        raise ValueError("registry_version must be nonblank Unicode scalar text")
+    try:
+        identity = dict(assessment.identity)
+    except (TypeError, ValueError):
+        raise ValueError("assessment identity must be a mapping") from None
+    if (
+        "registry_version" not in identity
+        or identity["registry_version"] != registry_version
+    ):
         raise ValueError("registry version differs from assessment identity")
     if not _scalar_text(subject_id):
         raise ValueError("subject_id must be a Unicode scalar string")
@@ -122,13 +153,33 @@ def envelope_matches_assessment(
 ) -> bool:
     """True when the envelope still points at exactly this assessment."""
 
+    if not isinstance(envelope, LedgerEnvelope) or not isinstance(
+        assessment, LedgerAssessment
+    ):
+        return False
+    if (
+        not isinstance(envelope.registry_digest, str)
+        or not envelope.registry_digest
+        or not isinstance(assessment.registry_digest, str)
+        or not assessment.registry_digest
+    ):
+        return False
+    if not isinstance(assessment.status, LedgerStatus):
+        return False
+    try:
+        identity = dict(assessment.identity)
+    except (TypeError, ValueError):
+        return False
+    if (
+        "registry_version" not in identity
+        or identity["registry_version"] != envelope.registry_version
+    ):
+        return False
     return (
         envelope.schema_version == ENVELOPE_SCHEMA
         and envelope.line_id == VIOLET_LINE_ID
         and envelope.native_status == assessment.status.value
         and envelope.scope_and_nonclaims == SCOPE_AND_NONCLAIMS
-        and envelope.registry_version
-        == dict(assessment.identity).get("registry_version", envelope.registry_version)
         and envelope.report_ref == assessment_digest(assessment)
         and envelope.registry_digest == assessment.registry_digest
         and envelope.review_date == assessment.evaluated_as_of

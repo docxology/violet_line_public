@@ -46,6 +46,8 @@ it and refuse to infer anything from it.
 A set-aside note claims a submission could not be read under the declared
 rules. It does not judge the submitter. Notes preserve bounded dispositions
 and usable party identifiers, not the rejected record's private content.
+Malformed JSON record objects retain a usable party identifier when one is
+present, and distinct malformed raw inputs keep distinct raw identities.
 The submitter must retain original restricted evidence separately; I do not
 claim the report stores it.
 
@@ -76,17 +78,24 @@ I expose provenance status without certifying honesty, freedom, coercion or
 representative authority. A recording-only rule can account for recorded
 declines and withdrawals while authorizing nothing.
 Current use cannot rely on a statement explicitly retired by valid same-boundary
-supersession. This does not model historical-use dates. Withdrawal accounting
-requires a declared capture date and an available removal/fencing note; it
-does not verify that removal happened or was prompt. Undated withdrawals stay
+supersession. A refusal or withdrawal with an empty material identifier blocks
+material-specific use documentation for that party unless validly superseded;
+an empty material identifier does not satisfy a material-specific consent
+match. This does not model historical-use dates. Withdrawal accounting
+requires a declared capture date and an available removal/fencing note; it does
+not verify that removal happened or was prompt. Undated withdrawals stay
 visible and may still satisfy a custom recording-only predicate.
 
 
 I bound intake by the supported inert types and exported resource constants.
-I do not promise unlimited resilience. Native reports are restricted evidence;
-minimal scope exports require deliberate disclosure review. Local access-view
-tests do not certify an external evidence service. Digests are identities,
-not anonymity. See `privacy.md` for correction, retention and tombstone policy.
+I do not promise unlimited resilience. Native reports are restricted evidence.
+The opt-in `violet.scope-notice/1.1` export reports each notice's recorded
+`state` and whether valid explicit supersession retired it; it omits structured
+party, recorder, and provenance fields, but scope, material identifiers, and
+descriptors are copied verbatim and require deliberate disclosure review. It
+rejects bare-string collections and blank identifiers. Local access-view tests
+do not certify an external evidence service. Digests are identities, not
+anonymity. See `privacy.md` for correction, retention and tombstone policy.
 
 The formalism claim ledger binds references, not semantic proofs. Named
 positive and adversarial behavior tests in `claim_test_map.md` provide bounded

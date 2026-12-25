@@ -7,7 +7,7 @@ Executable properties and resource exhaustion are outside this contract.
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, datetime
 
 from .enums import ConsentState, IntakeCode
 from .records import ConsentRecord, EvidenceReference, IntakeFinding
@@ -22,6 +22,16 @@ def calendar_date(value: str) -> date:
     if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
         raise ValueError("date must be YYYY-MM-DD without time or timezone")
     return date.fromisoformat(value)
+
+
+def resolve_review_date(as_of: str | date | None) -> date:
+    if as_of is None:
+        return date.today()
+    if isinstance(as_of, str):
+        return calendar_date(as_of)
+    if isinstance(as_of, date) and not isinstance(as_of, datetime):
+        return as_of
+    raise TypeError("as_of must be None, YYYY-MM-DD, or datetime.date without time")
 
 
 def text(value: object) -> bool:
@@ -57,7 +67,7 @@ def _disposition(record: object, review_date: date) -> tuple[IntakeCode, str]:
         or not descriptors_valid(record.descriptors)
     ):
         return IntakeCode.SET_ASIDE_MALFORMED, "malformed scope, identity, or annotations"
-    dates = (record.recorded_on, record.effective_on)
+    dates: list[object] = [record.recorded_on, record.effective_on]
     if record.provenance is not None:
         p = record.provenance
         if (
@@ -68,19 +78,35 @@ def _disposition(record: object, review_date: date) -> tuple[IntakeCode, str]:
             or type(p.available) is not bool
         ):
             return IntakeCode.SET_ASIDE_MALFORMED, "malformed provenance reference"
-        dates += (p.captured_on,)
+        dates.append(p.captured_on)
+    date_values: list[str] = []
     for value in dates:
         if value is None:
             continue
         if not isinstance(value, str):
             return IntakeCode.SET_ASIDE_MALFORMED, "non-text date"
+        date_values.append(value)
+    parsed_dates: list[date] = []
+    for value in date_values:
         try:
-            parsed = calendar_date(value)
+            parsed_dates.append(calendar_date(value))
         except ValueError:
             return IntakeCode.SET_ASIDE_UNREADABLE_DATE, "unreadable date; set aside"
-        if parsed > review_date:
-            return IntakeCode.SET_ASIDE_FUTURE_DATE, "future evidence set aside"
+    if any(parsed > review_date for parsed in parsed_dates):
+        return IntakeCode.SET_ASIDE_FUTURE_DATE, "future evidence set aside"
     return IntakeCode.KEPT, "kept" if record.recorded_on else "kept without a date"
+
+
+def _finding_party(record: object) -> str:
+    if isinstance(record, ConsentRecord):
+        value = record.party
+    elif isinstance(record, dict):
+        value = record.get("party")
+    else:
+        return ""
+    if not isinstance(value, str) or not text(value):
+        return ""
+    return value.strip()
 
 
 def run_intake(
@@ -96,8 +122,7 @@ def run_intake(
     findings: list[IntakeFinding] = []
     for record in records:
         code, detail = _disposition(record, as_of)
-        party = record.party if isinstance(record, ConsentRecord) and text(record.party) else ""
-        findings.append(IntakeFinding(code, party, detail))
+        findings.append(IntakeFinding(code, _finding_party(record), detail))
         if code is IntakeCode.KEPT and isinstance(record, ConsentRecord):
             kept.append(record)
     return tuple(kept), tuple(findings)

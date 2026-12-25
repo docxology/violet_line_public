@@ -28,7 +28,7 @@ source_json=src/violet_line/affected-parties.json
 uv run --no-sync violet-line report "$source_json" --as-of 2026-10-20 > report.json
 uv run --no-sync violet-line envelope "$source_json" --as-of 2026-10-20 \
   --subject synthetic-quotation-review > envelope.json
-sha256sum report.json
+sha256sum report.json  # on macOS: shasum -a 256 report.json
 ```
 
 The [synthetic submission](src/violet_line/affected-parties.json) includes
@@ -38,7 +38,8 @@ The native report returns `ACCOUNTED` and retains the decline. The envelope's
 canonical UTF-8 JSON bytes. Each report is a restricted native dossier
 unless the complete synthetic example is reviewed for disclosure.
 The [worked cases](docs/manuscript/04_examples.md) vary missing-party,
-scope, and date conditions.
+scope, and date conditions. The [API guide](docs/api/README.md) maps the
+public exports and installed commands to their source and boundaries.
 
 Install a packaged distribution with `pip install` and its wheel or sdist path.
 The distribution includes the worked input. Within that environment,
@@ -78,25 +79,48 @@ sibling line projects present. See `STANDALONE.md`.
 
 ## Verify
 
+Figure generation requires `rsvg-convert` from `librsvg` and the DejaVu fonts
+(for example, `librsvg2-bin` and `fonts-dejavu-core` on Debian or Ubuntu).
+The type gate runs basedpyright in a separate pinned tool environment, so the
+runtime and development dependencies remain unchanged.
+
 ```
 uv sync --locked
-uv run --no-sync pytest tests/ --cov=src --cov-report=term
-uv run --no-sync ruff check src tests scripts
-uv run --no-sync python scripts/check_registry.py
 uv run --no-sync python scripts/build_figures.py
+uv run --no-sync python scripts/check_registry.py
+uv run --no-sync python scripts/gen_formalism_ledger.py
+uv run --no-sync python scripts/gen_release_artifacts.py
+uv run --no-sync python scripts/check_publication.py
+uv run --no-sync pytest tests/ --cov=src --cov-branch --cov-report=term --cov-fail-under=90
+uv run --no-sync ruff check src tests scripts
+uv run --no-sync ruff format --check src tests scripts
+uv tool run --from basedpyright==1.40.2 basedpyright --pythonpath .venv/bin/python
+git diff --exit-code
 ```
 
-See the [documentation index](docs/README.md), [edition guide](docs/publication.md),
-and [release index](docs/releases/README.md) for qualification and edition
-history. The December 10, 2026 working paper is version 0.5.0. Its earlier
-version 0.1.0 was issued September 18, 2026.
-[Working paper 0.5.0](https://doi.org/10.5281/zenodo.25069476) · [Historical paper](https://doi.org/10.5281/zenodo.22833488) · [Software v0.5.0](https://github.com/docxology/violet_line_public/releases/tag/v0.5.0)
+The branch-inclusive coverage floor is 90%. The ledger and release-artifact
+generators must leave the tracked files unchanged. The continuous integration
+workflow runs the same gates on Python 3.11 through 3.15, a standalone lane
+with `LINE_SET_SIBLINGS` empty, and wheel and sdist installation checks.
+
+See the [documentation index](docs/README.md), [API guide](docs/api/README.md),
+[edition guide](docs/publication.md), and [release index](docs/releases/README.md)
+for qualification and edition history. The December 24, 2026 edition is version
+0.6.0. The prior December 10, 2026 working paper is version 0.5.0; its version
+DOI is `10.5281/zenodo.25069476`. The earlier working paper version 0.1.0 was
+issued September 18, 2026 with version DOI `10.5281/zenodo.22833488`. The
+publication-family concept DOI is `10.5281/zenodo.22833487`. Version 0.6.0 has
+no minted version DOI; cite the repository version and exact commit until a
+version deposit exists.
+[Prior working paper 0.5.0](https://doi.org/10.5281/zenodo.25069476) · [Historical paper 0.1.0](https://doi.org/10.5281/zenodo.22833488) · [Publication family](https://doi.org/10.5281/zenodo.22833487) · [Software repository](https://github.com/docxology/violet_line_public)
 
 ## License
 
-The software is licensed under [Apache-2.0](LICENSE). The manuscript prose is
-licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The
-vendored Witness test fixture retains its [MIT notice](tests/fixtures/pinned_consumer/LICENSE).
+The software is licensed under [Apache-2.0](LICENSE). The manuscript prose,
+documentation, and figures are licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) as recorded in
+[LICENSE-PROSE](LICENSE-PROSE). The vendored Witness test fixture retains its
+[MIT notice](tests/fixtures/pinned_consumer/LICENSE).
 
 ## The Line Set
 

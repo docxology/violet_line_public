@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Install figure rendering packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin fonts-dejavu-core
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+
+      - name: Verify lockfile
+        run: uv lock --check
+
+      - name: Sync locked development environment
+        run: uv sync --locked --python ${{ matrix.python-version }}
+
+      - name: Build figures
+        run: uv run --no-sync python scripts/build_figures.py
+
+      - name: Lint
+        run: uv run --no-sync ruff check src tests scripts
+
+      - name: Format check
+        run: uv run --no-sync ruff format --check src tests scripts
+
+      - name: Test with branch coverage floor
+        run: >-
+          uv run --no-sync pytest tests/
+          --cov=src --cov-branch --cov-report=term-missing --cov-fail-under=90
+
+      - name: Type check
+        run: >-
+          uv tool run --from basedpyright==1.40.2
+          basedpyright --pythonpath .venv/bin/python
+
+      - name: Check registry invariants
+        run: uv run --no-sync python scripts/check_registry.py
+
+      - name: Regenerate formalism ledger
+        run: uv run --no-sync python scripts/gen_formalism_ledger.py
+
+      - name: Verify formalism ledger freshness
+        run: git diff --exit-code -- data/formalism_claim_ledger.json
+
+      - name: Regenerate synthetic release artifacts
+        run: uv run --no-sync python scripts/gen_release_artifacts.py
+
+      - name: Verify synthetic release artifact freshness
+        run: git diff --exit-code -- data/review_vectors data/envelopes
+
+      - name: Check publication consistency
+        run: uv run --no-sync python scripts/check_publication.py
+
+  standalone:
+    runs-on: ubuntu-latest
+    env:
+      LINE_SET_SIBLINGS: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Install figure rendering packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin fonts-dejavu-core
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: "3.11"
+          enable-cache: true
+
+      - name: Verify locked standalone environment
+        run: uv lock --check
+
+      - name: Sync locked standalone environment
+        run: uv sync --locked --python 3.11
+
+      - name: Run full standalone test suite
+        run: uv run --no-sync pytest tests/ -q
+
+      - name: Check registry invariants
+        run: uv run --no-sync python scripts/check_registry.py
+
+      - name: Build figures
+        run: uv run --no-sync python scripts/build_figures.py
+
+      - name: Check publication consistency
+        run: uv run --no-sync python scripts/check_publication.py
+
+  distribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: "3.11"
+          enable-cache: true
+
+      - name: Verify lockfile
+        run: uv lock --check
+
+      - name: Build distributions
+        run: uv build
+
+      - name: Check wheel in isolated environment
+        run: |
+          uv venv "$RUNNER_TEMP/violet-wheel" --python 3.11
+          uv pip install --python "$RUNNER_TEMP/violet-wheel/bin/python" --no-deps dist/*.whl
+          "$RUNNER_TEMP/violet-wheel/bin/python" scripts/check_distribution.py
+
+      - name: Check sdist in isolated environment
+        run: |
+          uv venv "$RUNNER_TEMP/violet-sdist" --python 3.11
+          uv pip install --python "$RUNNER_TEMP/violet-sdist/bin/python" --no-deps dist/*.tar.gz
+          "$RUNNER_TEMP/violet-sdist/bin/python" scripts/check_distribution.py

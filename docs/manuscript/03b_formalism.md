@@ -18,10 +18,14 @@ invented UNRECORDED statement. The submitter may explicitly record UNRECORDED.
 
 ::: {.definition #def:intake title="Staged intake"}
 Within the bounded decoded-input domain, intake is a total function
-$I: R \to R_{\text{kept}} \times F$ mapping each
-submitted record to a kept record or an intake finding $f = (\text{code},
-\text{detail})$. The exact code vocabulary is listed below rather than in a
-single wide mathematical expression:
+$I: R \to R_{\text{kept}} \times F$ returning the kept records and the
+ordered disposition sequence, one finding per submitted record. In the
+implementation, `run_intake` returns `(kept, dispositions)`: the kept records
+and the ordered intake findings. Each intake finding is $f = (\text{code},
+\text{party}, \text{detail})$. A KEPT disposition emits both a kept record and
+a KEPT finding; every set-aside emits only its finding. Party identifiers are
+trimmed for normalization and comparison. The exact code vocabulary is listed
+below rather than in a single wide mathematical expression:
 
 - `KEPT`
 - `SET_ASIDE_MALFORMED`
@@ -76,7 +80,9 @@ distinct refusal and withdrawal, including superseded historical statements.
 At the declared use/transfer boundary, the scope predicate checks the exact
 statement, material, scope and descriptor annotations; downstream declarations
 also require a destination and scope reference. The public scope-export API
-rejects unavailable referenced scope. A wider use requires fresh documented
-evidence. These local checks neither prevent offline copying nor verify that
-an external recipient carries the notice. No scope match grants permission.
+rejects unavailable referenced scope. Its `violet.scope-notice/1.1` notices
+carry each statement's recorded state and whether valid explicit supersession
+retired it. A wider use requires fresh documented evidence. These local
+checks neither prevent offline copying nor verify that an external recipient
+carries the notice. No scope match grants permission.
 :::

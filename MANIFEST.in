@@ -1,0 +1,8 @@
+include README.md
+include LICENSE
+include LICENSE-PROSE
+include CITATION.cff
+include CHANGELOG.md
+include src/violet_line/affected-parties.json
+include src/violet_line/py.typed
+global-exclude *.py[cod]

@@ -17,8 +17,9 @@ WARN = "#b26a00"
 MAX_CANVAS_WIDTH = 1600
 
 #: Smallest label, in canvas units, any plate may draw. On a 1600-unit
-#: canvas embedded full-width in a 7.66-inch text block, one unit renders
-#: at ~0.345 pt, so 18 units renders at ~6.2 pt — just above a 6 pt floor.
+#: canvas embedded full-width in a 7.84-inch text block (8.5in paper minus
+#: 0.33in left and right margins per manuscript geometry), one unit renders
+#: at ~0.353 pt, so 18 units renders at ~6.35 pt — just above a 6 pt floor.
 MIN_TEXT_SIZE = 18
 
 

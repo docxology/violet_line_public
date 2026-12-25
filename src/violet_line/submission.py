@@ -8,7 +8,8 @@ from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
-from .evaluator import _resolve_review_date, review_project
+from .evaluator import review_project
+from .intake import resolve_review_date
 from .records import (
     AffectedProject,
     ConsentRecord,
@@ -36,20 +37,22 @@ def _record(raw: object) -> object:
     if not isinstance(raw, dict):
         return raw
     values = dict(raw)
+    provenance = values.get("provenance")
+    if isinstance(provenance, dict):
+        try:
+            values["provenance"] = EvidenceReference(**provenance)
+        except (TypeError, ValueError):
+            pass
+    if "supersedes" in values and isinstance(values["supersedes"], list):
+        values["supersedes"] = tuple(
+            tuple(v) if isinstance(v, list) else v for v in values["supersedes"]
+        )
+    if "descriptors" in values and isinstance(values["descriptors"], list):
+        values["descriptors"] = _descriptors(values["descriptors"])
     try:
-        if values.get("provenance") is not None:
-            values["provenance"] = EvidenceReference(**values["provenance"])
-        if "supersedes" in values:
-            if not isinstance(values["supersedes"], list):
-                return None
-            values["supersedes"] = tuple(
-                tuple(v) if isinstance(v, list) else v for v in values["supersedes"]
-            )
-        if "descriptors" in values:
-            values["descriptors"] = _descriptors(values["descriptors"])
         return ConsentRecord(**values)
     except (TypeError, ValueError):
-        return None
+        return raw
 
 
 def _project(raw: object) -> AffectedProject:
@@ -96,9 +99,12 @@ def _project(raw: object) -> AffectedProject:
         use["descriptors"] = _descriptors(u.get("descriptors", []))
         uses.append(UseDeclaration(**use))
     values["uses"] = tuple(uses)
-    values["documentation"] = tuple(
-        Documentation(**d) for d in values.get("documentation", [])
-    )
+    documentation = []
+    for d in values.get("documentation", []):
+        if not isinstance(d, dict):
+            raise ValueError("documentation entries must be objects")
+        documentation.append(Documentation(**d))
+    values["documentation"] = tuple(documentation)
     return AffectedProject(**values)
 
 
@@ -115,6 +121,29 @@ def _reject_constant(value: str) -> object:
     raise ValueError("non-JSON numeric constant: " + value)
 
 
+def _check_depth(text_payload: str) -> None:
+    depth = 0
+    in_string = False
+    escaped = False
+    for character in text_payload:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == '"':
+                in_string = False
+            continue
+        if character == '"':
+            in_string = True
+        elif character in "[{":
+            depth += 1
+            if depth > MAX_DEPTH:
+                raise ValueError("file exceeds nesting limit")
+        elif character in "]}":
+            depth = max(depth - 1, 0)
+
+
 def review_json(payload: bytes, *, as_of: str) -> LedgerAssessment:
     """Review bounded JSON with a validated caller day.
 
@@ -122,10 +151,14 @@ def review_json(payload: bytes, *, as_of: str) -> LedgerAssessment:
     payloads have no source-file digest. Schema 1 adds unknown optional evidence
     only; unsupported versions remain report-level failures.
     """
-    return _review_json(payload, _resolve_review_date(as_of))
+    if not isinstance(payload, bytes):
+        raise TypeError("payload must be bytes")
+    return _review_json(payload, resolve_review_date(as_of))
 
 
 def _review_json(payload: bytes, review_date: date) -> LedgerAssessment:
+    if not isinstance(payload, bytes):
+        raise TypeError("payload must be bytes")
     source_identity = (
         (("source_file_digest", hashlib.sha256(payload).hexdigest()),)
         if len(payload) <= MAX_BYTES
@@ -134,8 +167,10 @@ def _review_json(payload: bytes, review_date: date) -> LedgerAssessment:
     try:
         if len(payload) > MAX_BYTES:
             raise ValueError("file exceeds byte limit")
+        text_payload = payload.decode("utf-8")
+        _check_depth(text_payload)
         raw = json.loads(
-            payload.decode("utf-8"),
+            text_payload,
             object_pairs_hook=_unique_object,
             parse_constant=_reject_constant,
         )
@@ -162,7 +197,7 @@ def _review_json(payload: bytes, review_date: date) -> LedgerAssessment:
             report_notes=(code,),
             identity=source_identity,
         )
-    except (UnicodeError, TypeError, KeyError, RecursionError):
+    except (TypeError, KeyError, RecursionError):
         return LedgerAssessment(
             LedgerStatus.UNACCOUNTED,
             (),
@@ -178,7 +213,7 @@ def _review_json(payload: bytes, review_date: date) -> LedgerAssessment:
 
 def review_file(path: Path, *, as_of: str) -> LedgerAssessment:
     """Review a bounded file; unavailable or oversized files have no byte digest."""
-    review_date = _resolve_review_date(as_of)
+    review_date = resolve_review_date(as_of)
     try:
         with path.open("rb") as stream:
             return _review_json(stream.read(MAX_BYTES + 1), review_date)

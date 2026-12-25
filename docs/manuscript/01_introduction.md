@@ -8,8 +8,11 @@ explains which documentary obligations are satisfied and which need attention.
 Permission remains a matter for the affected parties and the governing process
 [@prop:not-permission].
 
-This working paper is the December 10, 2026 edition
-([version 0.5.0](https://doi.org/10.5281/zenodo.25069476)).
+This working paper is the December 24, 2026 edition, version 0.6.0. Its prior
+working-paper edition, version 0.5.0, was issued December 10, 2026 and remains
+citable at [its historical version DOI](https://doi.org/10.5281/zenodo.25069476).
+No version DOI is minted for this 0.6.0 edition; the publication family is
+identified by the [concept DOI](https://doi.org/10.5281/zenodo.22833487).
 
 ## Where the ledger fits
 
@@ -40,3 +43,5 @@ easier to maintain. Violet's extra structure becomes relevant when a reviewer
 needs explicit precedence, retained statement history, exact scope comparisons,
 and replayable report bytes. The worked fixtures illustrate these properties.
 Whether they improve review quality remains an empirical question.
+
+![Three panels: the question 'Who else is affected, and have they agreed?', the consent-ledger job with absence recorded never inferred, and the refusal to become a consent proxy or permission scraper.](../../output/figures/violet_question.png){#fig:violet-question width=100%}

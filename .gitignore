@@ -4,5 +4,11 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 output/
+dist/
+build/
+.mypy_cache/
+html5cov/
 *.egg-info/
 .coverage
+.coverage.*
+.DS_Store

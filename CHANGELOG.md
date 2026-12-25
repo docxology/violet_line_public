@@ -1,6 +1,28 @@
 # Changelog
 
-## 0.5.0
+## 0.6.0 — 2026-12-24
+
+- Harden the native review contract: reject malformed envelope identities,
+  registry-version drift, invalid review dates, and malformed record or
+  evidence structures at their declared boundaries. Preserve the native
+  assessment 3.0, evaluator 3.0, submission 2, and envelope 1 schemas.
+- Export the `LINE_SET_BINDING` declaration for cross-line registration and
+  keep the packaged synthetic reports, envelopes, and figure metadata current.
+- Package `py.typed`, the `python -m violet_line` entry point, Apache-2.0 code
+  and CC BY 4.0 prose license notices, complete project metadata, an sdist
+  manifest, and an installed-distribution round-trip check. Add continuous
+  integration for Python 3.11 through 3.15, branch coverage, type and
+  publication gates, a standalone lane, and wheel and sdist verification.
+- Expand the publication and release gates: indentation-aware CITATION.cff
+  parsing, lockfile and manuscript version alignment, preferred-citation
+  edition and date checks, manuscript figure-embedding coverage, nonempty
+  render reports, PASS-only registry receipts, and repository-local HEAD
+  resolution for release packets.
+- Improve the API guide, figure documentation, README quickstart and
+  verification commands, and the edition metadata. No version DOI has been
+  minted for 0.6.0; the 0.5.0 and 0.1.0 DOIs remain historical references.
+
+## 0.5.0 — 2026-12-10 (released)
 
 - Install the `violet-line` entry point for native reports and transport
   envelopes. Both outputs are canonical UTF-8 bytes and the envelope points

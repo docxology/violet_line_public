@@ -3,12 +3,18 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
+
+import pytest
 
 from violet_line import (
     CONSENT_RULES,
+    AffectedProject,
     assessment_digest,
+    canonical_assessment,
     canonical_registry,
     registry_digest,
+    review_project,
 )
 from violet_line.records import ConsentRule
 from violet_line.enums import RuleKind
@@ -70,3 +76,26 @@ def test_current_assessment_contract_identity() -> None:
     assert payload["schema_version"] == "violet.assessment/3.0"
     assert payload["identity"]["schema_version"] == payload["schema_version"]
     assert payload["identity"]["evaluator_version"] == "violet.evaluator/3.0"
+
+
+def test_canonical_registry_rejects_nonfinite_numbers() -> None:
+    rule = ConsentRule(
+        "nonfinite",
+        "title",
+        "wire",
+        frozenset({"research"}),
+        ("evidence",),
+        RuleKind.NAMING,
+        obligation=float("nan"),
+    )
+    with pytest.raises(ValueError):
+        canonical_registry((rule,))
+
+
+def test_canonical_assessment_rejects_nonfinite_numbers() -> None:
+    assessment = review_project(
+        AffectedProject("p", tags=frozenset({"research"})), as_of="2026-10-20"
+    )
+    bad = replace(assessment, intake_notes=(float("nan"),))
+    with pytest.raises(ValueError):
+        canonical_assessment(bad)

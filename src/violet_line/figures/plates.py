@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from collections.abc import Callable
 from importlib.resources import files
 import json
+from textwrap import wrap
 
 from ..enums import ConsentState, IntakeCode, LedgerStatus, RuleKind
 from ..registry import CONSENT_RULES, RULE_TAG_VOCABULARY
@@ -42,9 +43,9 @@ STATE_GLOSS: dict[ConsentState, str] = {
 
 INTAKE_GLOSS: dict[IntakeCode, str] = {
     IntakeCode.KEPT: "record enters the ledger as submitted",
-    IntakeCode.SET_ASIDE_MALFORMED: "blank or non-text party or state; set aside with a note",
-    IntakeCode.SET_ASIDE_UNREADABLE_DATE: "recorded_on is not an ISO date; set aside",
-    IntakeCode.SET_ASIDE_FUTURE_DATE: "recorded_on is after the review date; set aside",
+    IntakeCode.SET_ASIDE_MALFORMED: "malformed party/state/scope/identity/annotations/provenance or non-record; set aside",
+    IntakeCode.SET_ASIDE_UNREADABLE_DATE: "recorded_on, effective_on or provenance.captured_on is not an ISO date; set aside",
+    IntakeCode.SET_ASIDE_FUTURE_DATE: "recorded_on, effective_on or provenance.captured_on is after the review date; set aside",
     IntakeCode.SET_ASIDE_UNKNOWN_STATE: "state outside the vocabulary; set aside",
 }
 
@@ -110,7 +111,8 @@ def intake_plate() -> str:
 
     _coverage_guard()
     top = 60
-    stride = 74
+    stride = 90
+    row_height = 76
     height = top + len(INTAKE_GLOSS) * stride + 180
     parts = open_canvas(1600, height)
     parts += text(
@@ -121,14 +123,14 @@ def intake_plate() -> str:
         VIOLET,
         "700",
     )
-    parts += rect(60, top, 620, 60)
+    parts += rect(60, top, 620, row_height)
     parts += text(
-        90, top + 38, "submitted consent records (in submission order)", 24, INK, "700"
+        90, top + 46, "submitted consent records (in submission order)", 24, INK, "700"
     )
-    parts += line(680, top + 30, 760, top + 30, VIOLET)
+    parts += line(680, top + 38, 760, top + 38, VIOLET)
     y = top
     for code in IntakeCode:
-        parts += rect(760, y, 760, 56)
+        parts += rect(760, y, 760, row_height)
         kept = code is IntakeCode.KEPT
         parts += text(
             790,
@@ -138,7 +140,8 @@ def intake_plate() -> str:
             OK if kept else WARN,
             "700",
         )
-        parts += text(790, y + 48, INTAKE_GLOSS[code], 19, MUTED)
+        for offset, gloss_line in enumerate(wrap(INTAKE_GLOSS[code], width=60)):
+            parts += text(790, y + 46 + offset * 19, gloss_line, 18, MUTED)
         y += stride
     fy = y + 30
     parts += rect(60, fy, 1460, 90, PANEL, WARN)

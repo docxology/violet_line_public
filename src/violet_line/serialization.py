@@ -21,7 +21,11 @@ def canonical_registry(rules: tuple[ConsentRule, ...]) -> str:
 
     payload = [rule.canonical() for rule in sorted(rules, key=lambda item: item.id)]
     return json.dumps(
-        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        payload,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
     )
 
 
@@ -62,7 +66,11 @@ def canonical_assessment(assessment: LedgerAssessment) -> str:
         ],
     }
     return json.dumps(
-        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        payload,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
     )
 
 

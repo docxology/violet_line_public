@@ -36,17 +36,22 @@ applicable rules, and an unscorable registry have explanatory diagnostics
 because it had nothing to score. JSON decoding/file failures are separate
 report-level failures. Resource bounds and invalid caller-date errors are
 explicit in the canonical contract; unlimited resilience is not claimed.
+Shared calendar resolution lives in `violet_line.intake` (`calendar_date` and
+`resolve_review_date`).
 
 ## Determinism
 
 Sorts happen before emit; no dict or set iteration order reaches a reading
 or a digest. Intake preserves submission order by explicit design — order
 is part of the submitter's declaration — and this exception is declared in
-code and tested, not accidental.
+code and tested, not accidental. Party identifiers are trimmed before
+normalization and comparison.
 
 Review identity binds schema and evaluator versions, registry version/content,
 review day, project/tag declarations, coverage manifest, ordered raw input,
 normalized history and the canonicalization policy. File review additionally
 binds exact input bytes. Complete-report hashes remain sensitive to declared
-input order; semantic findings do not. Golden vectors and hash-seed/locale
+input order; semantic findings do not. Duplicate statement identifiers are
+reported for every party that carries the identifier, and ambiguous
+supersession remains unresolved. Golden vectors and hash-seed/locale
 subprocess checks establish local reproducibility, not universal agreement.

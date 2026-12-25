@@ -13,6 +13,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .enums import RuleKind
+from .intake import text as intake_text
+from .obligations import OBLIGATIONS
 from .records import ConsentRule
 from .registry import CONSENT_RULES, RULE_TAG_VOCABULARY
 from .serialization import registry_digest
@@ -74,14 +76,21 @@ def check_rule_fields_populated(rules: tuple[ConsentRule, ...]) -> RegistryCheck
         if not _text(getattr(rule, "title", None)) or not _text(
             getattr(rule, "wire", None)
         ):
-            bad.append(f"{identifier}:blank title or wire")
+            bad.append(f"{identifier}:blank or out-of-bounds rule text")
         evidence = getattr(rule, "required_evidence", None)
         if (
             not isinstance(evidence, tuple)
             or not evidence
-            or any(not _text(label) for label in evidence)
+            or any(not intake_text(label) for label in evidence)
         ):
             bad.append(f"{identifier}:missing, malformed, or blank required evidence")
+        obligation = getattr(rule, "obligation", None)
+        if not isinstance(obligation, str) or obligation not in OBLIGATIONS:
+            bad.append(f"{identifier}:invalid obligation {obligation!r}")
+        if type(getattr(rule, "require_provenance", None)) is not bool:
+            bad.append(f"{identifier}:require_provenance must be bool")
+        if type(getattr(rule, "conflict_sensitive", None)) is not bool:
+            bad.append(f"{identifier}:conflict_sensitive must be bool")
     ok = bool(rules) and not bad
     return RegistryCheck(
         "rule_fields_populated", ok, "ok" if ok else f"unpopulated: {bad}"
@@ -95,20 +104,22 @@ def check_rule_tags_reachable(rules: tuple[ConsentRule, ...]) -> RegistryCheck:
     of every review; an out-of-vocabulary tag is unreviewed drift.
     """
 
-    unreachable = [
-        getattr(rule, "id", repr(rule))
-        for rule in rules
-        if not isinstance(rule, ConsentRule)
-        or not isinstance(rule.tags, frozenset)
-        or not rule.tags
-    ]
-    unknown = [
-        f"{rule.id}:{tag}"
-        for rule in rules
-        if isinstance(rule, ConsentRule) and isinstance(rule.tags, frozenset)
-        for tag in sorted(rule.tags)
-        if tag not in RULE_TAG_VOCABULARY
-    ]
+    unreachable: list[str] = []
+    unknown: list[str] = []
+    for rule in rules:
+        if not isinstance(rule, ConsentRule):
+            unreachable.append(repr(rule))
+            continue
+        rule_id = getattr(rule, "id", "<missing id>")
+        tags = getattr(rule, "tags", None)
+        if not isinstance(tags, frozenset) or not tags:
+            unreachable.append(repr(rule_id))
+            continue
+        for tag in tags:
+            if not isinstance(tag, str) or tag not in RULE_TAG_VOCABULARY:
+                unknown.append(f"{rule_id!r}:{tag!r}")
+    unreachable.sort()
+    unknown.sort()
     ok = bool(rules) and not unreachable and not unknown
     detail = (
         "ok" if ok else f"unreachable rules: {unreachable}; unknown tags: {unknown}"
@@ -166,21 +177,24 @@ def check_evidence_labels_matchable(rules: tuple[ConsentRule, ...]) -> RegistryC
             bad.append(f"{repr(rule)}:not a ConsentRule record")
             continue
         labels = getattr(rule, "required_evidence", None)
+        rule_id = getattr(rule, "id", "<missing id>")
         if not isinstance(labels, tuple):
-            bad.append(
-                f"{getattr(rule, 'id', '<missing id>')}:evidence must be a tuple"
-            )
+            bad.append(f"{rule_id}:evidence must be a tuple")
             continue
         dupes = sorted({label for label in labels if labels.count(label) > 1})
         if dupes:
-            bad.append(f"{rule.id}:duplicate {dupes}")
-        unmatchable = [
-            label
-            for label in labels
-            if isinstance(label, str) and label != label.strip().lower()
-        ]
+            bad.append(f"{rule_id}:duplicate {dupes}")
+        unmatchable: list[str] = []
+        malformed: list[str] = []
+        for label in labels:
+            if not isinstance(label, str):
+                malformed.append(repr(label))
+            elif label != label.strip().lower():
+                unmatchable.append(label)
+        if malformed:
+            bad.append(f"{rule_id}:non-text {sorted(malformed)}")
         if unmatchable:
-            bad.append(f"{rule.id}:unmatchable {unmatchable}")
+            bad.append(f"{rule_id}:unmatchable {sorted(unmatchable)}")
     ok = bool(rules) and not bad
     return RegistryCheck(
         "evidence_labels_matchable", ok, "ok" if ok else f"labels: {bad}"
