@@ -27,9 +27,9 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/docxology/violet_line_public"
-Repository = "https://github.com/docxology/violet_line_public"
-Issues = "https://github.com/docxology/violet_line_public/issues"
+Homepage = "https://github.com/docxology/violet_line"
+Repository = "https://github.com/docxology/violet_line"
+Issues = "https://github.com/docxology/violet_line/issues"
 
 [project.scripts]
 violet-line = "violet_line.cli:main"

@@ -42,7 +42,7 @@ def test_packaging_metadata() -> None:
         "tests/fixtures/pinned_consumer/LICENSE",
     ]
     assert project["urls"]["Repository"] == (
-        "https://github.com/docxology/violet_line_public"
+        "https://github.com/docxology/violet_line"
     )
     setuptools = data["tool"]["setuptools"]
     assert setuptools["packages"]["find"]["where"] == ["src"]

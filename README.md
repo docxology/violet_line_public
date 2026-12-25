@@ -112,7 +112,7 @@ issued September 18, 2026 with version DOI `10.5281/zenodo.22833488`. The
 publication-family concept DOI is `10.5281/zenodo.22833487`. Version 0.6.0 has
 no minted version DOI; cite the repository version and exact commit until a
 version deposit exists.
-[Prior working paper 0.5.0](https://doi.org/10.5281/zenodo.25069476) · [Historical paper 0.1.0](https://doi.org/10.5281/zenodo.22833488) · [Publication family](https://doi.org/10.5281/zenodo.22833487) · [Software repository](https://github.com/docxology/violet_line_public)
+[Prior working paper 0.5.0](https://doi.org/10.5281/zenodo.25069476) · [Historical paper 0.1.0](https://doi.org/10.5281/zenodo.22833488) · [Publication family](https://doi.org/10.5281/zenodo.22833487) · [Software repository](https://github.com/docxology/violet_line)
 
 ## License
 

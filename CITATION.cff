@@ -9,12 +9,12 @@ authors:
 version: 0.6.0
 identifiers:
   - type: url
-    value: "https://github.com/docxology/violet_line_public"
+    value: "https://github.com/docxology/violet_line"
   - type: doi
     value: "10.5281/zenodo.22833487"
     description: "Publication family concept identifier"
 license: Apache-2.0
-repository-code: "https://github.com/docxology/violet_line_public"
+repository-code: "https://github.com/docxology/violet_line"
 keywords:
   - consent
   - research-ethics
