@@ -8,23 +8,26 @@ dependencies first as described in the README or `docs/guides/getting-started.md
 
 ```bash
 uv run --no-sync pytest tests/
-python scripts/check_versioning.py --root .
-python scripts/standard_manuscript.py --root . --validate-only
-python scripts/build_api_docs.py --check
-python -m pytest --noconftest tests/test_repository_standard.py -q
+uv run --no-sync python scripts/check_versioning.py --root .
+uv run --no-sync python scripts/standard_manuscript.py --root . --validate-only
+uv run --no-sync python scripts/build_api_docs.py --check
+uv run --no-sync python scripts/check_registry.py
+uv run --no-sync python scripts/check_publication.py
+uv run --no-sync ruff check src tests scripts
+uv run --no-sync python -m pytest --noconftest tests/test_repository_standard.py -q
 ```
 
 | Surface | Verified by |
 | --- | --- |
 | Repository tests | `uv run --no-sync pytest tests/` |
-| uv run --no-sync python scripts/check_registry.py | Additional repository gate (see `docs/guides/testing.md`) |
-| uv run --no-sync python scripts/check_publication.py | Additional repository gate (see `docs/guides/testing.md`) |
-| uv run --no-sync ruff check src tests scripts | Additional repository gate (see `docs/guides/testing.md`) |
-| Versioning | `python scripts/check_versioning.py --root .` — version matches `pyproject.toml`, `CITATION.cff`, `CHANGELOG.md`, manuscript `paper.version`, and package/workspace manifests where present |
-| Manuscript sources | `python scripts/standard_manuscript.py --root . --validate-only` — listed sections exist, are non-empty, and contain no unresolved `{{token}}`/`<<TOKEN>>` placeholders |
-| Rendered manuscript check (optional offline render) | `python scripts/standard_manuscript.py --root . --formats md,html` then `python scripts/standard_manuscript.py --root . --check` — outputs match `output/manuscript/render_manifest.json` digests |
-| API docs | `python scripts/build_api_docs.py --check` compares `docs/api/index.md` with generator output |
-| Repository-standard tests | `python -m pytest --noconftest tests/test_repository_standard.py -q` — required files, docs layout, README surfaces, manuscript contract, version alignment, and CI workflow presence |
+| Registry invariants | `uv run --no-sync python scripts/check_registry.py` |
+| Publication consistency | `uv run --no-sync python scripts/check_publication.py` |
+| Lint | `uv run --no-sync ruff check src tests scripts` |
+| Versioning | `uv run --no-sync python scripts/check_versioning.py --root .` — version matches `pyproject.toml`, `CITATION.cff`, `CHANGELOG.md`, manuscript `paper.version`, and package `__version__` resolved from `src/violet_line/version.py` |
+| Manuscript sources | `uv run --no-sync python scripts/standard_manuscript.py --root . --validate-only` — listed sections exist, are non-empty, and contain no unresolved `{{token}}`/`<<TOKEN>>` placeholders |
+| Rendered manuscript check (optional offline render) | `uv run --no-sync python scripts/standard_manuscript.py --root . --formats md,html` then `uv run --no-sync python scripts/standard_manuscript.py --root . --check` — outputs match `output/manuscript/render_manifest.json` digests |
+| API docs | `uv run --no-sync python scripts/build_api_docs.py --check` compares `docs/api/index.md` with generator output |
+| Repository-standard tests | `uv run --no-sync python -m pytest --noconftest tests/test_repository_standard.py -q` — required files, docs layout, README surfaces, manuscript contract, version alignment, and CI workflow presence |
 | External compliance audit | `python scripts/check_compliance.py --root <repo>` from `docxology/template_docxology_public` — all required checks of the docxology public-repository standard |
 
 CI runs `uv run --no-sync pytest tests/` with branch coverage, Ruff, basedpyright, registry/ledger/publication checks, and wheel/sdist smoke tests. The compliance job adds versioning, manuscript validation, API-doc freshness, and `tests/test_repository_standard.py`.

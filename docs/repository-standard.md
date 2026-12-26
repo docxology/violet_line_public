@@ -2,10 +2,10 @@
 
 This document is the normative standard for repositories in the `docxology`
 fleet. It is aligned with `docxology/template` (the manuscript-rendering and
-research-codebase meta-repo) and demonstrated by this repository,
+research-codebase meta-repo) and demonstrated by
 `docxology/template_docxology_public`. The conformance checker in
 `src/template_docxology_public/compliance.py` and `compliance_profile.yaml`
-implement the machine-checkable subset.
+define the machine-checkable subset.
 
 Requirement words: **MUST** = required (checker failure if absent),
 **SHOULD** = recommended (checker warning if absent).
@@ -76,8 +76,10 @@ Additional rules:
 - Rendered output belongs under `output/manuscript/` (ignored, regenerable) and
   MUST include a deterministic `render_manifest.json` with SHA-256 digests of
   sources, bibliography, config, and outputs.
-- `scripts/render_manuscript.py` (or an equivalent documented script) MUST
-  validate, render, and verify (`--check`) the manuscript offline.
+- Offline validation, Markdown/HTML rendering, and render-manifest checking MUST
+  be available through documented scripts (`scripts/standard_manuscript.py`
+  here); typesetting may run through the external pinned engine via
+  `scripts/render_manuscript.py`.
 - `config.yaml` metadata is compatible with the rendering pipeline in
   `docxology/template`; repositories migrating from the template MUST keep the
   hydrated sources and figure/evidence registries consistent with what the
@@ -149,7 +151,8 @@ meta-repo. Compliance with its conventions means, at minimum:
 
 ## 10. Fleet conformance workflow
 
-Run the checker against one repository or a directory of checkouts:
+From a checkout of `docxology/template_docxology_public`, run the canonical
+checker against one repository or a directory of checkouts:
 
 ```bash
 python scripts/check_compliance.py --root /path/to/repo
@@ -176,4 +179,4 @@ Discovery issues across the fleet use five severity labels in the title prefix:
 - [ ] scripts: version check, API docs check, manuscript validate/render/check, compliance check
 - [ ] tests/ with real tests; .github/workflows CI runs tests and checks
 - [ ] Version consistent in pyproject, package, CITATION.cff, CHANGELOG.md
-- [ ] `python scripts/check_compliance.py --root .` passes all required checks
+- [ ] The canonical checker in `docxology/template_docxology_public` passes all required checks for this repository

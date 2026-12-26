@@ -19,7 +19,7 @@ def test_runtime_dependencies_are_none() -> None:
         re.split(r"[<>=!~]", requirement, maxsplit=1)[0].strip()
         for requirement in requirements
     }
-    assert names == {"pytest", "pytest-cov", "ruff"}
+    assert names == {"pytest", "pytest-cov", "pyyaml", "ruff"}
 
 
 def test_packaging_metadata() -> None:

@@ -39,11 +39,32 @@ def package_version(root: Path) -> tuple[str | None, str | None]:
         return None, None
     for candidate in sorted(p for p in src.iterdir() if p.is_dir()):
         init = candidate / "__init__.py"
-        if init.is_file():
-            match = _PACKAGE_VERSION.search(_read(init))
+        if not init.is_file():
+            continue
+        match = _PACKAGE_VERSION.search(_read(init))
+        if match:
+            return candidate.name, match.group(1)
+        version_file = candidate / "version.py"
+        if version_file.is_file():
+            match = _PACKAGE_VERSION.search(_read(version_file))
             if match:
                 return candidate.name, match.group(1)
     return None, None
+
+
+def manuscript_paper_version(root: Path) -> str | None:
+    text = _read(root / "docs" / "manuscript" / "config.yaml")
+    in_paper = False
+    for line in text.splitlines():
+        if line.strip() and not line.startswith((" ", "\t", "#")):
+            in_paper = line.strip() == "paper:"
+            continue
+        if not in_paper:
+            continue
+        match = re.match(r'^\s+version:\s*["\']?([^"\'\s#]+)', line)
+        if match:
+            return match.group(1)
+    return None
 
 
 def changelog_versions(root: Path) -> list[str]:
@@ -79,12 +100,24 @@ def main(argv: list[str] | None = None) -> int:
     cited = cited_match.group(1) if cited_match else None
     check("versioning.citation", cited == recorded, f"CITATION.cff version: {cited!r}")
     pkg_name, pkg_ver = package_version(root)
-    if pkg_name is not None:
+    if pkg_name is None:
+        check(
+            "versioning.package",
+            False,
+            "no src/<package>/__init__.py with a resolvable __version__ or version.py",
+        )
+    else:
         check(
             "versioning.package",
             pkg_ver == recorded,
             f"{pkg_name}.__version__={pkg_ver!r} vs pyproject {recorded!r}",
         )
+    manuscript_version = manuscript_paper_version(root)
+    check(
+        "versioning.manuscript",
+        manuscript_version == recorded,
+        f"docs/manuscript/config.yaml paper.version={manuscript_version!r} vs pyproject {recorded!r}",
+    )
     versions = changelog_versions(root)
     newest = versions[0] if versions else None
     check(

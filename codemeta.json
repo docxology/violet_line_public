@@ -2,7 +2,7 @@
   "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
   "@type": "SoftwareSourceCode",
   "name": "violet_line",
-  "description": "Violet Line helps project stewards and reviewers check whether a dated dossier accounts for the people and groups in its declared affected-party roster. A review takes a bounded JSON submission or a typed Python project, a calendar date, and a versioned rule registry. It returns ",
+  "description": "Violet Line helps project stewards and reviewers check whether a dated dossier accounts for the people and groups in its declared affected-party roster. A review takes a bounded JSON submission or a typed Python project, a calendar date, and a versioned rule registry. It returns a documentation outcome and findings that explain which records, scopes, or references need attention. Its ACCOUNTED, UNACCOUNTED, and OUT_OF_SCOPE outcomes describe documentation coverage; permission and agreement remain decisions for the affected parties and the governing process.",
   "version": "0.6.0",
   "license": "https://spdx.org/licenses/Apache-2.0",
   "codeRepository": "https://github.com/docxology/violet_line",
@@ -13,5 +13,6 @@
       "familyName": "Friedman"
     }
   ],
-  "dateCreated": "2026-12-26"
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24"
 }

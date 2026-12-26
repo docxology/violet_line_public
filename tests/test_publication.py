@@ -191,6 +191,19 @@ def test_synthetic_vectors_are_reproducible_and_detect_edits(tmp_path):
     assert check_release_artifacts(tmp_path)
 
 
+def test_codemeta_metadata_is_complete():
+    codemeta = json.loads((ROOT / "codemeta.json").read_text(encoding="utf-8"))
+    assert codemeta["@context"] == "https://doi.org/10.5063/schema/codemeta-2.0"
+    assert codemeta["name"] == "violet_line"
+    assert codemeta["version"] == __version__
+    assert codemeta["license"] == "https://spdx.org/licenses/Apache-2.0"
+    assert codemeta["codeRepository"] == "https://github.com/docxology/violet_line"
+    assert codemeta["description"].endswith("governing process.")
+    assert codemeta["datePublished"] == "2026-12-24"
+    assert codemeta["dateModified"] == "2026-12-24"
+    assert "2026-12-26" not in json.dumps(codemeta)
+
+
 def test_publication_cli_and_argument_guards(tmp_path):
     assert _run("check_publication.py").returncode == 0
     assert _run("check_publication.py", "--nope").returncode != 0

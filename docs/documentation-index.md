@@ -16,20 +16,29 @@ Complete index of the repository-standard documentation surfaces and the reposit
 | [guides/versioning-and-releases.md](guides/versioning-and-releases.md) | Versioning and releases |
 | [manuscript/README.md](manuscript/README.md) | Manuscript build instructions |
 | [api/README.md](api/README.md) | API reference overview |
-| [api/index.md](api/index.md) | API index |
-| [releases/AGENTS.md](releases/AGENTS.md) | Release notes |
-| [releases/v0.5.0.md](releases/v0.5.0.md) | Release notes |
-| [releases/v0.6.0.md](releases/v0.6.0.md) | Release notes |
+| [api/index.md](api/index.md) | Generated API index |
+| [releases/README.md](releases/README.md) | Release history and edition index |
+| [releases/v0.5.0.md](releases/v0.5.0.md) | Qualified 0.5.0 edition note |
+| [releases/v0.6.0.md](releases/v0.6.0.md) | 0.6.0 working-edition note (no version DOI asserted) |
 
 ## Repository documents
 
 | Document | Title |
 | --- | --- |
+| [AGENTS.md](AGENTS.md) | Documentation working rules |
+| [api/AGENTS.md](api/AGENTS.md) | API documentation working rules |
 | [claim_boundaries.md](claim_boundaries.md) | Claim boundaries — register of record |
 | [claim_test_map.md](claim_test_map.md) | Claim-to-test map and counterexamples |
 | [decision_contract.md](decision_contract.md) | Canonical review contract |
 | [development.md](development.md) | Development |
 | [extensibility.md](extensibility.md) | Extending the Violet Line |
+| [privacy.md](privacy.md) | Evidence views and disclosure boundaries |
+| [publication.md](publication.md) | Versioned publication procedure |
+| [manuscript/AGENTS.md](manuscript/AGENTS.md) | Manuscript working rules |
+| [manuscript/config.yaml](manuscript/config.yaml) | Manuscript rendering configuration |
+| [manuscript/references.bib](manuscript/references.bib) | Bibliography |
+| [manuscript/MANUSCRIPT_STATUS.md](manuscript/MANUSCRIPT_STATUS.md) | Manuscript status |
+| [manuscript/figures/README.md](manuscript/figures/README.md) | Manuscript figures — violet_line |
 | [manuscript/00_abstract.md](manuscript/00_abstract.md) | Abstract |
 | [manuscript/01_introduction.md](manuscript/01_introduction.md) | The review question and adjacent methods |
 | [manuscript/02_method.md](manuscript/02_method.md) | How the dated review works |
@@ -39,10 +48,3 @@ Complete index of the repository-standard documentation surfaces and the reposit
 | [manuscript/05_limits.md](manuscript/05_limits.md) | Limits |
 | [manuscript/06_conclusion.md](manuscript/06_conclusion.md) | Conclusion |
 | [manuscript/99_references.md](manuscript/99_references.md) | References |
-| [manuscript/MANUSCRIPT_STATUS.md](manuscript/MANUSCRIPT_STATUS.md) | Manuscript Status |
-| [manuscript/figures/README.md](manuscript/figures/README.md) | Manuscript figures — violet_line |
-| [privacy.md](privacy.md) | Evidence views and disclosure boundaries |
-| [publication.md](publication.md) | Versioned publication procedure |
-| [releases/README.md](releases/README.md) | Release history |
-| [releases/v0.5.0.md](releases/v0.5.0.md) | Violet Line 0.5.0 |
-| [releases/v0.6.0.md](releases/v0.6.0.md) | v0.6.0 — 2026-12-26 |
