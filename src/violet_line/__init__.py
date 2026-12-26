@@ -9,6 +9,8 @@ entry is a record of what someone said at a review date, not permission.
 
 from __future__ import annotations
 
+__version__ = "0.6.0"
+
 from .enums import (
     ConsentState,
     IntakeCode,
@@ -59,7 +61,6 @@ from .serialization import (
     canonical_registry,
     registry_digest,
 )
-from .version import __version__
 from .submission import review_json, review_file
 from .privacy import RestrictedEvidence, public_scope_export
 

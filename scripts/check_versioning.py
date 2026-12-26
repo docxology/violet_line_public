@@ -41,14 +41,21 @@ def package_version(root: Path) -> tuple[str | None, str | None]:
         init = candidate / "__init__.py"
         if not init.is_file():
             continue
-        match = _PACKAGE_VERSION.search(_read(init))
-        if match:
-            return candidate.name, match.group(1)
+        init_match = _PACKAGE_VERSION.search(_read(init))
         version_file = candidate / "version.py"
         if version_file.is_file():
             match = _PACKAGE_VERSION.search(_read(version_file))
             if match:
+                if init_match and init_match.group(1) != match.group(1):
+                    return candidate.name, None
                 return candidate.name, match.group(1)
+        # A package whose modules still import ``.version`` cannot omit version.py.
+        if "from .version import" in "".join(
+            _read(path) for path in candidate.rglob("*.py")
+        ):
+            return candidate.name, None
+        if init_match:
+            return candidate.name, init_match.group(1)
     return None, None
 
 
