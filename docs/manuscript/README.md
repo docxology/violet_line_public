@@ -11,3 +11,9 @@ version DOI minted for this edition. The retained preview evidence covers the
 registered Template runner and its validation receipt. Bind a new edition to
 the route and revisions that actually produced it.
 [Manuscript status](MANUSCRIPT_STATUS.md)
+
+## Repository-standard render path
+
+`docs/manuscript/config.yaml` lists the canonical ordered section `files` for the docxology public-repository standard. Validate and render an offline Markdown/HTML edition with `python scripts/standard_manuscript.py --root . --validate-only` and `python scripts/standard_manuscript.py --root . --formats md,html`; rendered output and `render_manifest.json` go to `output/manuscript/` and are regenerable.
+The token-free sections listed in `docs/manuscript/config.yaml` render offline with `python scripts/standard_manuscript.py --root . --formats md,html`; the repository manuscript README and `docs/publication.md` cover the template render pipeline.
+
