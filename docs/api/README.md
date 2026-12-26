@@ -83,3 +83,11 @@ The [figure package](../../src/violet_line/figures/__init__.py) exports
 the manuscript. The [pinned Template procedure](../publication.md#isolated-rendering)
 identifies the Stage 03 and Stage 04 commands and the output and provenance
 files to retain.
+
+## Generated API index
+
+`docs/api/index.md` is generated from the package source under `src/` by
+`scripts/build_api_docs.py --write` (Python AST, no imports). Verify freshness
+with `python scripts/build_api_docs.py --check`; never hand-edit the generated
+index.
+

@@ -147,3 +147,7 @@ exercise participant, or restored service does not establish agreement.
 Neither allocation nor recovery grants permission or compensates for a Red
 refusal, missing consent, or a recorded decline or withdrawal. Blue continues
 to describe ongoing care; no other instrument supplies Violet's records.
+
+## Citation
+
+Cite Violet Line using [CITATION.cff](CITATION.cff). Documentation lives under [docs/](docs/README.md), including [docs/verification.md](docs/verification.md) and the [API reference](docs/api/README.md).

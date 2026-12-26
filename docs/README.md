@@ -21,3 +21,11 @@ version DOI minted for this edition. Its concept DOI is
 `10.5281/zenodo.22833488`. The [release index](releases/README.md) records
 publication history, and the [edition guide](publication.md) records the
 current qualification and disclosure procedure.
+
+## Repository standard
+
+- [Documentation index](documentation-index.md) — index of standard and existing documents
+- [Repository standard](repository-standard.md) — the docxology public-repository standard
+- [Verification](verification.md) — reproducible commands and evidence
+- Guides: [getting started](guides/getting-started.md), [testing](guides/testing.md), [manuscript rendering](guides/manuscript-rendering.md), [versioning and releases](guides/versioning-and-releases.md)
+

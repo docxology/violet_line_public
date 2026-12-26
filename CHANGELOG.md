@@ -1,5 +1,7 @@
 # Changelog
 
+## [Unreleased]
+
 ## 0.6.0 — 2026-12-24
 
 - Harden the native review contract: reject malformed envelope identities,
